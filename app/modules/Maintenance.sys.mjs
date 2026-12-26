@@ -76,7 +76,7 @@ async function collect(stream,maximum,onData) {
     for(;;){
       const {done,value}=await reader.read();
       if(done)break;
-      if(offset+value.byteLength>maximum)throw new Error("Oversized response");
+      if(offset+value.byteLength>maximum)throw new Message("The release file exceeded its expected size. No changes were made.");
       output.set(value,offset);
       offset+=value.byteLength;
       onData?.(offset);
@@ -87,8 +87,8 @@ async function collect(stream,maximum,onData) {
     reader.releaseLock();
   }
 }
-async function request(url,maximum,onData) {
-  const cancel=new AbortController(),signal=controller.signal;
+async function requestOnce(url,maximum,onData,signal) {
+  const cancel=new AbortController();
   const stop=()=>cancel.abort();
   if(signal.aborted)stop();
   signal.addEventListener("abort",stop,{once:true});
@@ -98,18 +98,53 @@ async function request(url,maximum,onData) {
       headers:{Accept:url===head?"application/vnd.github.sha":"application/octet-stream"},
       credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:cancel.signal,
     });
+    if(!response.ok)try{await response.body?.cancel();}catch{}
     if(response.status===404 && url.endsWith("/updates/stable.v1"))
       throw new Message("This push doesn’t include a signed Windows release yet.");
     if([403,429].includes(response.status))throw new Message("GitHub is limiting requests. Please check again later.");
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    return await collect(response.body,maximum,onData);
-  }catch(e){
-    if(e instanceof Message)throw e;
-    throw new Message("Couldn’t reach the release on GitHub. Check your connection and try again.");
+    if([408,500,502,503,504].includes(response.status)){
+      const after=Number(response.headers.get("Retry-After"));
+      if(after>15 || !Number.isFinite(after))throw new Message("GitHub is busy. Please try again later.");
+      const temporary=new Error("Temporary server error");
+      temporary.after=after*1000;
+      throw temporary;
+    }
+    if(!response.ok)throw new Message("GitHub couldn’t provide this release. Check again later.");
+    const data=await collect(response.body,maximum,onData);
+    if(onData && data.length!==maximum)throw new Error("Interrupted transfer");
+    return data;
   }finally{
     clearTimeout(timeout);
     signal.removeEventListener("abort",stop);
   }
+}
+// Bounded retries belong to the current button press only. Never start a
+// fresh check, change commits or repeat signature failures. Only the
+// interrupted chunk is fetched again. Cancel also interrupts the backoff.
+async function request(url,maximum,onData) {
+  const signal=controller.signal;
+  for(let attempt=0;!signal.aborted;attempt++){
+    try{
+      const data=await requestOnce(url,maximum,onData,signal);
+      if(state.retrying)publish(state.phase,{...state,retrying:false});
+      return data;
+    }catch(e){
+      if(signal.aborted || e instanceof Message)throw e;
+      if(attempt>=4)throw new Message("Couldn’t reach the release on GitHub. Check your connection and try again.");
+      publish(state.phase,{...state,retrying:true});
+      await new Promise(resolve=>{
+        const finish=()=>{
+          clearTimeout(timer);
+          signal.removeEventListener("abort",finish);
+          resolve();
+        };
+        const timer=setTimeout(finish,Math.max(e.after||0,900*2**attempt));
+        signal.addEventListener("abort",finish,{once:true});
+        if(signal.aborted)finish();
+      });
+    }
+  }
+  throw new Error("Cancelled");
 }
 function detail() {
   const {manifest,commit,changed,total}=candidate;
@@ -186,7 +221,7 @@ export async function download(win) {
     let completed=0,previous=-1;
     const progress=n=>{
       const ratio=Math.floor((completed+n)*1000/info.total);
-      if(ratio===previous)return;
+      if(ratio<=previous)return;
       previous=ratio;
       publish("downloading",{...info,received:completed+n});
     };

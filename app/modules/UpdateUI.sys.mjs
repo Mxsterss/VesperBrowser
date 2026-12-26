@@ -29,9 +29,12 @@ export function render({window,document,topWin,section,h,button,icon,group,row,a
   const amount=h("div","vu-amount");
   const transfer=h("div","vu-transfer");
   transfer.append(slider,amount);
+  const retry=h("p","vu-retry","Connection interrupted. Retrying…");
+  retry.setAttribute("role","status");
+  retry.hidden=true;
   const controls=h("div","vu-controls");
   controls.append(transfer,buttons);
-  info.append(status,controls);
+  info.append(status,retry,controls);
   card.append(info,art);section.append(card);
   const notes=h("section","vu-notes vs-group");
   const caption=h("h2"),sheet=h("div","vs-box");
@@ -54,6 +57,7 @@ export function render({window,document,topWin,section,h,button,icon,group,row,a
   const secondary=(label,fn)=>buttons.append(button(label,"vu-secondary",fn));
   return updates.watch(s=>{
     const phase=s.phase;
+    retry.hidden=!s.retrying;
     if (phase==="downloading"){
       slider.value=s.received/s.total;
       amount.textContent=(s.received?mb(s.received):"0 KB")+" of "+mb(s.total);

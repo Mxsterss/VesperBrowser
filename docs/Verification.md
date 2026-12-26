@@ -1,6 +1,6 @@
 # Vesper 0.6.0 Windows preview checks
 
-The release targets Windows x64, en-US, Gecko 162.0.2, engine build 20261218144139, Vesper build 20261226233211. The tests ran the Windows executables under Wine 12 on an isolated Linux desktop. They used generated test data, loopback sites and public sites. No personal browser profile was used.
+The release targets Windows x64, en-US, Gecko 162.0.2, engine build 20261218144139, Vesper build 20261226233803. The tests ran the Windows executables under Wine 12 on an isolated Linux desktop. They used generated test data, loopback sites and public sites. No personal browser profile was used.
 
 ## Memory
 
@@ -31,11 +31,12 @@ Figures are the medians of three runs per build, summing Gecko's allocated heap 
 
 ## Updates and integrity
 
-- Verified all 75 program files, including 25 changed or added toolkit resources and 131 browser resources. Seventeen Python tests and fifteen JavaScript tests passed with a signed feed.
+- Verified all 75 program files, including 25 changed or added toolkit resources and 131 browser resources. Seventeen Python tests and nineteen JavaScript tests passed with a signed feed.
 - The one-time updater refused an active installation and an already applied update. A lock on the last changed file triggered rollback. The original files and timestamps were intact. After the lock was released the 0.5.1 → 0.6.0 update changed seven application files. The other 68, the existing uninstaller and an unrelated test file retained their hashes, file identities and modification timestamps.
-- All 672 test profile, cache and download files had the same bytes and modification times immediately before and after patching, before starting the browser. On launch the test login, bookmark, visit, search record, theme, uBlock Origin and download history were accessible. No release notes appeared after the one-time update.
+- All 678 test profile, cache and download files had the same bytes and modification times immediately before and after patching, before starting the browser. On launch the test login, bookmark, visit, search record, theme, uBlock Origin and download history were accessible. No release notes appeared after the one-time update.
 - A separately keyed pair of Windows test builds used a loopback update service. Opening the browser and the Updates screen made no request. A click was required. A changed signature and a damaged object were rejected, cancelling a slow transfer removed its stage and the same build could retry. Restart was deferred when a download was active and when a private window was open.
 - A successful manual update restored two ordinary tabs and showed signed notes on a new Home tab. A further start opened Home without the notes. A forced interruption of a one-time test worker after replacing only its launcher left a signed journal. Launching again completed the staged update and all 75 target hashes matched.
+- In the live GitHub test an earlier Windows test build offered six changed files, transferred 17.5 MiB and reopened with all 75 target hashes correct. Two real HTTP 503 responses were recovered by retrying the affected chunk. The release check and payload download each required a separate click.
 
 Run the [build checks](Build.md) and [feed verification](Updates.md) from a trusted checkout. For the interactive tests below, use a disposable test system. Never enable privileged remote automation in a personal profile or on an exposed host.
 
