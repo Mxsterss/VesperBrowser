@@ -4,7 +4,7 @@ Vesper is an independent **Windows x64 browser** built around a quiet tab strip,
 
 ## Download 0.6.0
 
-[Windows downloads and SHA-256 checksums](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.6.0)
+[Windows downloads and SHA-256 checksums](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.6.0) · [Release checklist and steps for your PC](TODO.md)
 
 | Your current setup | What to run |
 | --- | --- |
