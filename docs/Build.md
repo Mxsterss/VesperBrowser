@@ -54,7 +54,10 @@ The verified signing subkey was `827E658608679618CD349F93678E455D76767AA3` under
 ## Individual stages
 
 - `--step prepare` constructs the installed application tree, manifest, native code and web payload. It refuses to overwrite an existing application tree.
-- `--step online` and `--step offline` package the previous prepare step. Use the same work folder.
+- `--step online` produces WebSetup. It needs a completed prepare stage with web support.
+- `--step bundled` produces the published self-contained offline installer. It packages the original pinned engine media, the verified extraction helper and Vesper's application changes. The helper requires the embedded media and never attempts a download in this mode. Use the same work folder and cache as prepare.
+- `--step offline` is the larger alternative for builds without the web helper. It packages the entire application tree using NSIS. It produces the same installed files and uses the same output filename as bundled, so use separate output directories to keep both.
+- `--step all` produces WebSetup and the bundled offline installer along with the source archive and application checksums.
 - `--step source` produces only the source ZIP.
 - `--no-web` skips the LZMA SDK and web installer. It still produces the complete offline application.
 - `--no-download` requires the cache to be populated. Expected names are `Firefox%20Setup%20162.0.2.exe` and `lzma2606.7z`. The user-facing WebSetup instead recognizes the normal decoded archive filename beside its executable.

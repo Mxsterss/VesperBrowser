@@ -160,12 +160,16 @@ def prepare(work,cache,online=True,download=True):
     print('Application ready at',root,flush=True)
 
 
-def package(work,out,kind):
+def package(work,out,kind,cache=None):
     if kind=='online':name=NAME+'WebSetup-x64.exe'
-    elif kind=='offline':name=NAME+'Setup-x64.exe'
+    elif kind in ('offline','bundled'):name=NAME+'Setup-x64.exe'
     else: raise ValueError(kind)
     binary=out/name
     flags=['-DWEB'] if kind=='online' else []
+    if kind=='bundled':
+        entry=META['win64']
+        image=get(MOZILLA+'win64/en-US/'+urllib.parse.quote(entry['name']),cache,'sha512',entry['sha512'],False)
+        flags=['-DWEB','-DBUNDLED='+str(image)]
     run([os.environ.get('MAKENSIS','makensis'),'-V2',*flags,'-DVER='+VERSION,
          '-DWORK='+str(work),'-DSRC='+str(ROOT),'-DOUTPUT='+str(binary),ROOT/'installer/setup.nsi'])
     print(binary,binary.stat().st_size,'bytes',flush=True)
@@ -184,14 +188,15 @@ def main():
     parser.add_argument('--out',type=Path,default=ROOT/'release')
     parser.add_argument('--no-download',action='store_true')
     parser.add_argument('--no-web',action='store_true')
-    parser.add_argument('--step',choices=['prepare','source','offline','online','all'],default='all')
+    parser.add_argument('--step',choices=['prepare','source','offline','online','bundled','all'],default='all')
     args=parser.parse_args()
     work,cache,out=[p.resolve() for p in (args.work,args.cache,args.out)]
     for p in (work,cache,out): p.mkdir(parents=True,exist_ok=True)
     if args.step in ('prepare','all'):prepare(work,cache,not args.no_web,not args.no_download)
     if args.step in ('source','all'):create_source(out)
     if args.step in ('online','all') and not args.no_web:package(work,out,'online')
-    if args.step in ('offline','all'):package(work,out,'offline')
+    if args.step=='offline' or (args.step=='all' and args.no_web):package(work,out,'offline')
+    if args.step=='bundled' or (args.step=='all' and not args.no_web):package(work,out,'bundled',cache)
 
 
 if __name__=='__main__':main()

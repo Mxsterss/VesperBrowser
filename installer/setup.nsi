@@ -21,7 +21,13 @@ RequestExecutionLevel user
 Name "${NAME}"
 OutFile "${OUTPUT}"
 InstallDir "${TARGET}"
-SetCompressor /SOLID lzma
+!ifdef BUNDLED
+  ; The upstream runtime is already compressed. Keep its original bytes
+  ; inside the offline package, then use the same verified extraction path.
+  SetCompressor lzma
+!else
+  SetCompressor /SOLID lzma
+!endif
 SetCompressorDictSize 16
 SetDatablockOptimize on
 CRCCheck force
@@ -44,7 +50,9 @@ BrandingText "Vesper   ${VER}"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "${SRC}/assets/setup-panel.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install Vesper"
-!ifdef WEB
+!ifdef BUNDLED
+  !define ORIGIN "Everything needed for installation is included in this file."
+!else ifdef WEB
   !define ORIGIN "Setup reuses matching files from an installed copy of Vesper. A fresh install or repair downloads and verifies 93 MB from archive.mozilla.org."
 !else
   !define ORIGIN "Everything needed for installation is included in this file."
@@ -220,14 +228,24 @@ Section "Vesper" Install
     File "${WORK}/web/data/browser.dat"
     File "${WORK}/web/data/toolkit.dat"
     IfErrors failed
+    !ifdef BUNDLED
+      SetCompress off
+      File "/oname=runtime.bin" "${BUNDLED}"
+      SetCompress auto
+      IfErrors failed
+    !endif
     SetDetailsPrint textonly
     DetailPrint "Preparing and verifying Vesper's browser engine..."
     SetDetailsPrint none
-    ${If} $HasPrevious == 1
-      ExecWait '"$PLUGINSDIR\Prepare.exe" "${STAGE}" "$EXEDIR" "$mui.InstFilesPage" "$INSTDIR"' $0
-    ${Else}
-      ExecWait '"$PLUGINSDIR\Prepare.exe" "${STAGE}" "$EXEDIR" "$mui.InstFilesPage"' $0
-    ${EndIf}
+    !ifdef BUNDLED
+      ExecWait '"$PLUGINSDIR\Prepare.exe" "${STAGE}" "@bundled" "$mui.InstFilesPage"' $0
+    !else
+      ${If} $HasPrevious == 1
+        ExecWait '"$PLUGINSDIR\Prepare.exe" "${STAGE}" "$EXEDIR" "$mui.InstFilesPage" "$INSTDIR"' $0
+      ${Else}
+        ExecWait '"$PLUGINSDIR\Prepare.exe" "${STAGE}" "$EXEDIR" "$mui.InstFilesPage"' $0
+      ${EndIf}
+    !endif
     IfErrors failed
     ${If} $0 != 0
       StrCpy $FailedMessage "Unable to verify or prepare the browser engine. Use the full offline Vesper installer. Error $0."

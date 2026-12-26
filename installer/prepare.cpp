@@ -322,9 +322,11 @@ int reuse(const Text& stage,const Text& base,const Text& installed) {
     return 0;
 }
 
-int assemble(const Text& stage,const Text& base,const Text& cache,const Text& installed) {
+int assemble(const Text& stage,const Text& base,const Text& media,const Text& installed) {
     Bytes bytes;
-    if (GetFileAttributesW(cache.c_str())!=INVALID_FILE_ATTRIBUTES) {
+    const bool offline=media==L"@bundled";
+    const Text cache=offline?base+L"\\runtime.bin":media+L"\\"+kFile;
+    if (offline || GetFileAttributesW(cache.c_str())!=INVALID_FILE_ATTRIBUTES) {
         if (!readLocal(cache,bytes,kLength,true)) return 12;
     } else {
         if (!installed.empty()) {
@@ -375,7 +377,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
         if (argv && argc>=3 && argc<=5) {
             if (argc>=4) progress.attach(argv[3]);
             Text app=argv[0],root=argv[1],media=argv[2];
-            result=assemble(root,app.substr(0,app.find_last_of(L'\\')),media+L"\\"+kFile,
+            result=assemble(root,app.substr(0,app.find_last_of(L'\\')),media,
                             argc==5?argv[4]:L"");
         }
     } catch (const std::bad_alloc&) {result=20;}
