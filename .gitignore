@@ -1,0 +1,18 @@
+/build/
+/cache/
+/node_modules/
+__pycache__/
+*.pyc
+/local/
+/release/
+
+# Local publisher keys, profiles and unpublished packages
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite*
+*.kdbx
+.env*
+/profiles/
+*.dmp
