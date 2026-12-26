@@ -1,0 +1,33 @@
+Vesper 0.6.0
+Windows x64 desktop preview
+
+Vesper is an independent browser based on Mozilla's Gecko and Firefox
+source. It is not sponsored, endorsed or distributed by Mozilla. Firefox
+and the Firefox logos are trademarks of the Mozilla Foundation.
+
+This version uses upstream 162.0.2 with a Vesper application definition,
+modified browser and toolkit source resources, rebranded Windows launcher
+resources, a separate user profile and custom native Windows integration.
+Engine runtime libraries are distributed in their upstream form. Check
+Settings > Updates for new Vesper builds. Add-ons update separately.
+
+The source of the Mozilla components is available at
+https://archive.mozilla.org/pub/firefox/releases/162.0.2/source/firefox-162.0.2.source.tar.xz
+and https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_2_RELEASE
+
+The Mozilla Public License 2.0 applies to the covered source files and their
+modifications. See MPL-2.0.txt and about:license for complete notices.
+Vesper's modified Mozilla source files are provided in Modified-Source.zip.
+These are also present in the two omni.ja archives. Check the Vesper source
+distribution for the build instructions and the resource transformation
+scripts. No ownership of upstream dependencies or third-party marks is claimed.
+
+Vesper's original code is provided under the MIT license. Inter, Newsreader
+and Manrope are distributed under their respective SIL Open Font Licenses.
+The shortcut icons identify the respective external sites. The marks remain
+the property of their respective owners. The web installer uses the public
+domain LZMA SDK by Igor Pavlov for decompressing verified distribution media.
+
+The Rocky Mountains, Lander's Peak (1863), Albert Bierstadt. The Metropolitan
+Museum of Art, New York. Open Access, public domain.
+Lake Braies photograph by Luca Bravo. Distributed under the Unsplash License.

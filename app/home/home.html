@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src resource:; font-src resource:; img-src resource: data:; base-uri 'none'; form-action 'none'">
+  <title>New Tab</title>
+  <link rel="icon" href="resource://newtab/vesper/vesper.svg">
+  <link rel="stylesheet" href="resource://newtab/vesper/home.css">
+</head>
+<body>
+  <main>
+    <div id="clock" hidden><time></time><span></span></div>
+    <section id="field" aria-label="Search">
+      <div id="query">
+        <img id="mark" src="resource://newtab/vesper/vesper.svg" alt="" width="24" height="24">
+        <input type="text" id="search" placeholder="Search DuckDuckGo or enter address" aria-label="Search or enter an address" autocomplete="off" spellcheck="false"
+          maxlength="8192" role="combobox" aria-controls="results" aria-autocomplete="list" aria-expanded="false">
+        <button id="submit" class="icon" aria-label="Search or go">
+          <svg width="20" height="20" viewBox="0 0 24 24"><g class="lens"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></g><path class="go" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div id="results" role="listbox" aria-label="Matches" hidden></div>
+      <div id="notice" role="alert" hidden></div>
+    </section>
+    <nav id="sites" aria-label="Shortcuts"></nav>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <h2 id="editor-heading">Add shortcut</h2>
+    <button id="close" class="icon" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <label>Name <input id="label" maxlength="80" placeholder="Website name" type="text" autocomplete="off"></label>
+    <label>Address <input id="address" maxlength="8192" type="url" placeholder="https://example.com" spellcheck="false" autocomplete="off" required></label>
+    <p id="error" role="alert" hidden></p>
+    <footer><button id="remove" hidden>Remove</button><button id="cancel">Cancel</button><button id="save">Save</button></footer>
+  </dialog>
+  <dialog id="changes" aria-labelledby="changes-title">
+    <header>
+      <div><img alt="" src="resource://newtab/vesper/vesper.svg"><span id="changes-version"></span></div>
+      <button type="button" aria-label="Close release notes">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <section>
+      <h2 id="changes-title"></h2>
+      <ul id="change-list"></ul>
+      <button id="changes-done" type="button">Start browsing
+        <svg width="17" height="17" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </button>
+    </section>
+  </dialog>
+</body>
+</html>

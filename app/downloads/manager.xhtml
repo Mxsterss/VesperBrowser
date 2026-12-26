@@ -1,0 +1,32 @@
+<html:header id="vs-download-header" hidden="hidden">
+  <html:div id="vs-files-title">
+    <html:h1>Downloads</html:h1>
+    <html:span id="vs-files-private" hidden="hidden">Private window</html:span>
+    <html:button id="vs-files-folder" type="button">Open folder</html:button>
+    <html:button id="vs-files-clear" type="button" disabled="disabled">Clear history</html:button>
+  </html:div>
+  <html:div id="vs-files-tools">
+    <html:div id="vs-files-filters" role="group" aria-label="Filter downloads">
+      <html:button type="button" aria-pressed="true" data-filter="all">All</html:button>
+      <html:button type="button" aria-pressed="false" data-filter="active">In progress</html:button>
+      <html:button type="button" aria-pressed="false" data-filter="done">Completed</html:button>
+      <html:button type="button" aria-pressed="false" data-filter="other">Interrupted</html:button>
+    </html:div>
+    <html:label id="vs-files-find">
+      <html:input id="vs-files-query" type="search" placeholder="Search downloads" aria-label="Search downloads" autocomplete="off"/>
+    </html:label>
+  </html:div>
+  <html:div id="vs-files-confirm" role="group" aria-label="Confirm clearing history" hidden="hidden">
+    <html:span>Clear finished downloads from history? Your files stay on disk.</html:span>
+    <html:button id="vs-files-keep" type="button">Cancel</html:button>
+    <html:button id="vs-files-remove" type="button">Clear history</html:button>
+  </html:div>
+  <html:div id="vs-files-error" role="alert" hidden="hidden"></html:div>
+  <html:div id="vs-files-info" role="status" aria-live="polite"></html:div>
+</html:header>
+<html:section id="vs-files-empty" hidden="hidden">
+  <html:div id="vs-files-art" aria-hidden="true"></html:div>
+  <html:h2></html:h2>
+  <html:p></html:p>
+  <html:button id="vs-files-reset" type="button">Show all downloads</html:button>
+</html:section>

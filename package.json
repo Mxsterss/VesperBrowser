@@ -1,0 +1,10 @@
+{
+  "name": "vesper-gecko",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Browser UI, platform integration and release tools for Vesper",
+  "type": "module",
+  "devDependencies": {
+    "resedit": "2.0.3"
+  }
+}

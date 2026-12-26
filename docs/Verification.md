@@ -1,0 +1,127 @@
+# Vesper 0.6.0 Windows preview checks
+
+The release targets Windows x64, en-US, Gecko 162.0.2, engine build 20261218144139, Vesper build 20261226233211. The tests ran the Windows executables under Wine 12 on an isolated Linux desktop. They used generated test data, loopback sites and public sites. No personal browser profile was used.
+
+## Memory
+
+The benchmark compared 0.5.1 and the 0.6.0 memory changes on the same test machine. The two builds used the same Gecko release, matched disposable profiles, one maximized 1540 × 962 window at 100% scale and the same sequence of local pages. Each page rendered 400 sections and held 2 MiB of initialized bytes. No forced GC or simulated memory pressure was used.
+
+| Workload | 0.5.1 MiB | 0.6.0 MiB | Reduction |
+| --- | ---: | ---: | ---: |
+| Home | 770.8 | 686.1 | 11.0% |
+| Three fully loaded tabs | 926.1 | 843.0 | 9.0% |
+| Sixteen fully loaded tabs across six hosts | 1,469.6 | 1,223.9 | 16.7% |
+| One page after closing fifteen | 822.7 | 744.0 | 9.6% |
+
+Figures are the medians of three runs per build, summing Gecko's allocated heap and explicit non-heap memory reports across processes. These are browser accounting figures. Windows Task Manager includes different costs. Real usage depends on the sites, extensions, GPU, machine and browsing behavior. The results quantify an improvement over Vesper 0.5.1 only.
+
+- Process reports in 0.5.1 showed three preallocated content processes consuming about 110 MiB combined. They were present on Home before any sites loaded. Ordinary process preallocation is disabled in 0.6.0.
+- In the sixteen-tab workload, the number of isolated web content processes fell from sixteen to twelve with all tabs still loaded. Site isolation stayed on. A separate single-site run measured 986.0 versus 831.6 MiB with sixteen fully loaded tabs and four versus two web content processes.
+- In one 0.6.0 run, advancing the idle-time argument by two hours put fifteen eligible tabs to sleep. All sixteen tabs remained listed. Reported memory went from 1,193.9 to 697.5 MiB. Selecting a sleeping tab reloaded it.
+- Separate checks exercised a real typed draft, the Never setting, current and pinned tabs, and simulated tab flags for sharing, sound, Picture-in-Picture and unload opt-out. Tests of those flags do not establish behavior with every conferencing service or custom editor.
+
+## Interface and startup
+
+| Area | Observed result |
+| --- | --- |
+| Bookmarks | At 100% scale, the first icon began at x=15. Adjacent icons were 40 pixels apart. Tested current-page and hover styling, folder names, optional labels and light mode. |
+| Address bar | The lock and star occupy evenly spaced targets. Opened connection details and certificate information. Checked the hidden pop-out controls. |
+| Downloads | Opened the manager in a tab and reused that tab. Exercised search, filters, all eight palettes, real range pause and resume, private list separation, persisted history and clearing history with file hashes unchanged. |
+| Launch | Reproduced a duplicate window on 0.5.1. Four simultaneous plain launches of 0.6.0 and a later ordinary launch left one window. An external link opened in a tab. Ctrl+N created a new window. Also tested an explicit private launch. |
+
+## Updates and integrity
+
+- Verified all 75 program files, including 25 changed or added toolkit resources and 131 browser resources. Seventeen Python tests and fifteen JavaScript tests passed with a signed feed.
+- The one-time updater refused an active installation and an already applied update. A lock on the last changed file triggered rollback. The original files and timestamps were intact. After the lock was released the 0.5.1 → 0.6.0 update changed seven application files. The other 68, the existing uninstaller and an unrelated test file retained their hashes, file identities and modification timestamps.
+- All 672 test profile, cache and download files had the same bytes and modification times immediately before and after patching, before starting the browser. On launch the test login, bookmark, visit, search record, theme, uBlock Origin and download history were accessible. No release notes appeared after the one-time update.
+- A separately keyed pair of Windows test builds used a loopback update service. Opening the browser and the Updates screen made no request. A click was required. A changed signature and a damaged object were rejected, cancelling a slow transfer removed its stage and the same build could retry. Restart was deferred when a download was active and when a private window was open.
+- A successful manual update restored two ordinary tabs and showed signed notes on a new Home tab. A further start opened Home without the notes. A forced interruption of a one-time test worker after replacing only its launcher left a signed journal. Launching again completed the staged update and all 75 target hashes matched.
+
+Run the [build checks](Build.md) and [feed verification](Updates.md) from a trusted checkout. For the interactive tests below, use a disposable test system. Never enable privileged remote automation in a personal profile or on an exposed host.
+
+- `tests/memory.py mixed`, `same` and `sleep` include a loopback server and require a fresh single-tab browser per run. The auxiliary process PSS metric uses Linux /proc on Wine. Use `mixed` or `same` for an older build.
+- `tests/browser_ui.py` needs `tests/fixture.py 18560`. `tests/sleep_tabs.py` uses the same fixture on port 18558. Use 100% scale with VESPER_ISOLATED_TEST=1 and TEST_PORT set to the isolated Marionette port.
+- `tests/transfer_server.py` serves synthetic range-capable text downloads on 127.0.0.1:18564. Paths beginning with `/slow/` throttle the reply for pause and resume tests.
+
+## Earlier releases
+
+The following results refer only to the historical builds named below. Desktop acrylic, real Windows startup timing, hardware audio and driver behavior require checks on Windows hardware.
+
+
+## 0.5.1 checks
+
+| Area | Observed result |
+| --- | --- |
+| Tab strip | In the paired five-tab recording, a middle tab was removed in 3,017 ms on 0.5.0 and 157 ms on 0.5.1. The next tab occupied the vacated position. Other 0.5.1 runs measured 89 and 159 ms. New tabs animated. Repeated closing, 24 interrupted openings, a crowded strip and the reduced-motion path left no stranded tab or active transition counter. Timing varies by machine. |
+| Tab search | No separate list button occupied the strip. All tabs opened from the main menu, showed the tab list and put the address bar in tab search mode. Ctrl+Shift+A opened search and Ctrl+Shift+F opened the extensions manager. |
+| Address | The icon and host followed a redirect. Clicking or using Ctrl+L or Alt+D revealed the full path, query and fragment. The clipboard matched the URL. Checked the full address option, site controls, cached SVG and PNG icons and 100 rapid focus and typing trials. |
+| Loading | On a delayed response, the line advanced inside the address field, reached its full width and faded out. The sampling check rejected any visible part outside the field. |
+| Extensions | Checked the empty panel and a private window. A signed uBlock Origin installation filtered the test page and opened its own popup when pinned and unpinned. Add opened the Vesper catalog. Manage extensions opened the installed manager. After upgrading a test profile, both uBlock Origin and Dark Reader remained available. |
+| Sound | The volume slider stayed visible across 25 sampled frames after the panel appeared. Rechecked media state, dynamic media, embedded frames, mute, reset, navigation and isolation from other tabs. |
+| Video | A 70-second VP8 test clip ran in both a standard player and a player without browser controls. Hovering exposed the native Picture-in-Picture button only when enabled in Appearance. Disabling it restored the previous pixels. Ctrl+Shift+] still opened the player. The test network denied direct YouTube access, so these checks used local pages. |
+| Scaling | The browser’s scale preference simulated seven scales from 100% through 250%. Checked all eight settings pages and the compact address, volume slider and reset, empty Extensions panel, All tabs and tab search. |
+| Installation | The small ZIP installer upgraded an intact 0.5.0 installation without downloading the engine. A fresh online WebSetup install and an offline setup run produced the same 75 files. The toolkit archive contained 23 changes and the browser archive contained 114. Verified profile file hashes across installation and removal. Start menu and desktop shortcuts launched the installed browser. |
+| Build | Eight Python and eleven JavaScript unit tests passed. The previous application’s archive relocation table matched a clean regeneration. Rebuilding the application from the source ZIP produced the same file manifest. |
+
+The six-second comparison stacks two real-time Windows tab-strip recordings at 60 fps. The times measure from the browser’s TabClose event until the next animation frame that observes the tab has left the document. The longer demo uses a regular Start menu launch, the Lake Braies theme and two separately installed extensions. Both captures show the application area. Wine renders dark borders around popup shadows.
+
+One instrumented Wine launch with the remote test driver and startup cache purge stopped responding after a same-version reinstall. Resetting the isolated Wine session allowed the same test profile and a clean profile to start. Five consecutive normal launches using Start and desktop shortcuts opened Settings, returned to Home and exited. The cause of the one stalled test launch remains undetermined.
+
+## 0.5.0 baseline
+
+These are earlier checks of the initial Windows release. Entries above describe the changes exercised again for 0.5.1.
+
+| Area | Observed result |
+| --- | --- |
+| Release inputs | Verified the Mozilla-signed SHA512SUMS list, matching Windows media size and SHA-512, native launcher digest, engine build ID and LZMA SDK checksum. |
+| Application | Verified 75 files in the staged and installed trees. Both executables and the platform DLL are x64. The modified resource archives contain 23 toolkit and 102 browser additions or changes. The upstream launcher's non-resource executable sections were unchanged. |
+| Installation | Installed using the extracted web ZIP, including an online download and a separate cached-media test. The complete setup also installs offline. Start menu and optional desktop shortcuts launch Vesper. A local HTML document with spaces and non-ASCII characters, a web address and a private window opened successfully. |
+| Upgrade and removal | Setup refused to replace a running browser. Damaged cached media did not replace an existing installation. Simulated interruptions at staging and both renames recovered. An unmarked existing folder was preserved. Reinstall and uninstall retained test profile files. Uninstall removed application files, shortcuts and registration. |
+| Window | Verified one horizontal tab strip, normal Win32 move and resize behavior, double-click maximize, window icons and native relaunch metadata. No global opacity or window-style replacement. |
+| First run | Delivered a fullscreen centered small white mark on black followed by the landscape, birds and title. Completed the theme selection and tested import, skip, replay and Escape. |
+| Scaling | The theme panel fit at seven requested scales from 100% to 250% on a 1540 × 962 desktop. All eight settings pages passed the 56 width and navigation checks, with Gecko's device pixel conversion set in the test profile. |
+| Startup | Tested normal relaunch and Gecko's OS restart flag. The final restart test restored four tabs, including two pinned tabs, in Continue mode. Switching to Home produced one Home tab with no previous websites loaded. This did not power-cycle a physical machine. |
+| Search and privacy | Checked DuckDuckGo submissions in both browsing modes, strict tracking protection, Global Privacy Control, extension signature enforcement and disabled telemetry and remote suggestions. Zero of 80 quick typing or paste attempts after Ctrl+L and Alt+D leaked input into the page in the final test. |
+| Navigation | The progress line increased in width over a delayed page load and faded to zero. Verified SVG, PNG and ICO favicon handling, plus reuse of the local icon cache. Home shortcut add, drag, edit, reload and remove worked. |
+| Translation | A French page translated into English. A fresh copy translated again after the browser was put offline following the language download. |
+| Media | Set 50% and checked HTML audio, video, cross-origin embedded media, dynamically created players, web components, player volume changes, native mute, reset, navigation and tab isolation. Also switched from 35% on one tab to 100% on another and back. These checks cover media state, not speaker loudness. |
+| Extensions | Added signed uBlock Origin 1.78.0 through Vesper's extension catalog and native permission dialog. Its popup recognized the loopback site. The control script ran while the ad script was blocked. Disabling filtering for that site let the ad script run, and re-enabling stopped it. A signed Dark Reader install from the migrated extension list styled the same page. |
+| Website sign-in | Google Accounts loaded in an ordinary isolated web tab with its own icon and account identifier field. No identifier or password was submitted during the Firefox-based sign-in checks. Authentication past that point remains unverified. |
+| Import | Generated Comet profile imported three bookmarks, one shortcut, one history address, two tabs and an extension name. Source files still matched their pre-import digests. Reimport of the same Comet and earlier Vesper profiles added zero duplicates. Also exercised the previous Vesper Home database and cached favicon readers. |
+
+## Physical Windows checks still required
+
+Wine does not implement Windows Desktop Window Manager acrylic. It showed a four-pixel white edge on top and left of a maximized window in both the upstream Windows browser and Vesper. Native Windows glass appearance, final border rendering, taskbar grouping, Alt+Tab rendering, snap layouts, multiple display DPI transitions, actual restart and hardware audio output need a physical Windows test. The first-launch frame transition can briefly flash during a Wine window resize. Extension compatibility varies. DRM, passkeys, Windows Hello and every website have not been independently certified.
+
+For a native check, enable Transparency effects on a supported Windows 11 desktop. Select Glass, open Home and move a window behind it. The color should follow the moving window with a soft blur, with text and loaded web pages staying opaque. Drag empty tab-strip space, resize each edge, maximize, restore, snap and inspect the app in Alt+Tab. Check with Windows contrast themes or battery saver enabled as well.
+
+## Repeatable checks
+
+The network-free tests run without a browser. Use Python 3.11 or newer.
+
+```sh
+python3 -m unittest discover -s tests
+node --test tests/*.test.mjs
+python3 tests/verify_installation.py build/application release/Application-SHA256.txt
+```
+
+The last command takes the installed application directory and the release manifest. An example in Windows PowerShell, from the extracted source tree with a trusted copy of Application-SHA256.txt, follows.
+
+```powershell
+python tests/verify_installation.py "$env:LOCALAPPDATA\Programs\Vesper Browser" .\Application-SHA256.txt
+```
+
+The integration fixtures require isolated test systems. Never enable privileged remote automation in a real profile or on an exposed host. The released shortcuts do not start remote control. `tests/fixture.py` serves only loopback pages on port 18558 by default. The integration checks use the browser's built-in Marionette protocol on a disposable Windows profile, an isolated virtual display and synthetic keyboard and pointer input. `tests/focus.py` and `tests/display.py` require VESPER_ISOLATED_TEST=1. Use TEST_PORT to match the private test runner's port. Start focus.py on the loopback /typing page and display.py on Home after onboarding has completed. `tests/audio.py` exercises the per-tab media controls. `tests/window-probe.cpp` is a read-only Win32 window probe for test machines.
+
+The release-specific scripts use a separate loopback fixture started with `python3 tests/fixture.py 18560`. Run each script from an isolated Wine display at 100% scale with one regular tab, first run complete, a temporary profile, `VESPER_ISOLATED_TEST=1` and the matching `TEST_PORT`. They send real keyboard and mouse events on that display. The player test uses ffmpeg and ImageMagick. The extension test expects signed uBlock Origin as an unpinned extension. The other scripts require no extension.
+
+```sh
+python3 tests/tab_strip.py
+python3 tests/window_controls.py
+python3 tests/player_overlay.py
+python3 tests/extensions_panel.py
+```
+
+For `python3 tests/controls_display.py`, use the same test display without extensions. Maximize the window, visit `http://www.vesper.localhost:18560/typing` and give the page focus. The test restores the profile’s display scale when finished.
+
+Use the published SHA-256 files to check for transfer or packaging damage. A checksum supplied with a download cannot independently authenticate the publisher.

@@ -1,0 +1,27 @@
+/* Keep Gecko's private search controller and data lifecycle. Use Vesper's
+ * own private badge in the document, toolbar, favicon and tab strip. */
+@font-face {font-family:VesperUI;src:url(chrome://browser/content/vesper/inter.woff2);font-weight:100 900;}
+@font-face {font-family:VesperHead;src:url(chrome://browser/content/vesper/manrope.woff2);font-weight:200 800;}
+html.private {
+  color-scheme:dark; background:#17201f !important;color:#f2f7f4;
+  --link-color:#9ddacc;--link-color-hover:#c1e6e1;--link-color-active:#d6efeb;
+}
+html.private body {font:400 15px/1.55 VesperUI,system-ui,sans-serif;align-items:center;}
+html.private body::before {content:none !important;}
+html.private :is(.promo,.nova-promo-wrapper,private-browsing-mask-intro,.wordmark,.search-banner) {display:none !important;}
+html.private .container.showPrivate {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(70vh,570px);padding:48px 6vw;box-sizing:border-box;}
+html.private .logo-and-wordmark {margin:0 auto 15px;height:53px;}
+html.private #about-private-browsing-logo {display:block !important;background:url("chrome://browser/skin/privatebrowsing/pbm-logo.svg") center/contain no-repeat;width:48px;height:53px;}
+html.private .nova-tagline {display:block;font:480 clamp(25px,4.2vw,40px)/1.2 VesperHead,system-ui,sans-serif;letter-spacing:-.043em;margin:0 auto 15px;text-align:center;}
+html.private .nova-subheader {display:block;max-width:48ch;width:auto;font:inherit;color:#b9c9c4;margin:0 auto 27px;text-align:center;line-height:1.55;}
+html.private .search-inner-wrapper {width:min(580px,100%);margin:0 auto;}
+html.private content-search-handoff-ui {
+ --content-search-handoff-ui-background-color:#25312f;--content-search-handoff-ui-color:#ecf4ee;
+ --content-search-handoff-ui-border-width:1px;--content-search-handoff-ui-unfocused-border-color:#41514f;
+ --content-search-handoff-ui-fakefocus-border-color:#9edecd;--content-search-handoff-ui-fakefocus-box-shadow-outer:#9edecd44;
+}
+html.private .info-border {margin:0 auto;padding:32px 0 0;max-width:54ch;text-align:center;}
+html.private .info {color:#b9c9c4;}
+html.private #info-body {font:400 12.5px/1.6 VesperUI,system-ui,sans-serif;text-align:center;}
+html.private .info a {font-size:12px;color:#a6dace;}
+@media (forced-colors:active){html.private {background:Canvas !important;color:CanvasText;}}

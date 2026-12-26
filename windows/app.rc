@@ -1,0 +1,31 @@
+#include <windows.h>
+#include "version.h"
+1 ICON "vesper.ico"
+STRINGTABLE
+BEGIN
+  101 "Vesper"
+END
+1 VERSIONINFO
+FILEVERSION VESPER_NUMERIC
+PRODUCTVERSION VESPER_NUMERIC
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Vesper contributors\0"
+      VALUE "FileDescription", "Vesper\0"
+      VALUE "FileVersion", VESPER_VERSION
+      VALUE "ProductName", "Vesper\0"
+      VALUE "ProductVersion", VESPER_VERSION
+      VALUE "InternalName", "Vesper\0"
+      VALUE "OriginalFilename", "Vesper.exe\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

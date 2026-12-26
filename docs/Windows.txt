@@ -1,0 +1,105 @@
+VESPER 0.6.0    •    WINDOWS x64 PREVIEW
+
+Already using 0.5.1?
+--------------------
+
+Save your work and close all Vesper windows. Extract the Update ZIP,
+then run Vesper-0.6.0-Update-x64.exe once with the same Windows account.
+It is offline. It checks the installed files, applies changes to the app
+and keeps all profiles, passwords, browser history, downloads, settings
+and extensions in place. Nothing needs to be imported or uninstalled.
+Open Vesper Browser from Start or your existing shortcut.
+
+If verification fails, confirm that Vesper is the installed 0.5.1
+Windows x64 release and every window has closed. Keep the original
+installation and profile intact. Save a backup before attempting repair.
+
+For the first install
+---------------------
+
+Extract the WebSetup ZIP, then run Vesper-0.6.0-WebSetup-x64.exe.
+A fresh install or repair downloads and verifies about 93 MiB of engine
+files from archive.mozilla.org. The full Vesper-0.6.0-Setup-x64.exe
+includes those files. Both install the same browser for Windows 10 and
+11 x64. Search for Vesper Browser in Start. Pin this entry if an older
+shortcut opens a previous browser.
+
+Windows may show an unknown publisher. These preview executables are
+unsigned by Authenticode. Keep security protections enabled.
+
+Future updates
+--------------
+
+Open Settings > Updates and select Check for updates. This is the only
+way Vesper checks for releases. Review the changes, download the update,
+then save work and select Restart and update. Close private windows and
+finish or pause active downloads first. Vesper verifies the release
+signature and file hashes. It reopens ordinary tabs and shows the notes
+once on Home. Your normal startup preference stays the same. Check for
+security updates regularly. Add-ons receive their own updates.
+
+Make it yours
+-------------
+
+• Open the three-line menu and choose All tabs, or press Ctrl+Shift+A to
+  search by title. Press Ctrl+Shift+T to reopen a closed tab.
+
+• The address field shows a site's icon and domain. Click it or press
+  Ctrl+L to see the full address. Press Ctrl+C to copy it. To keep full
+  addresses visible, turn off Show only the domain in Appearance.
+
+• Use the puzzle button to open an extension or choose Add. A pin beside
+  an extension removes its shortcut from the toolbar. Open the extension’s
+  three-dot menu to pin it again. Manage extensions opens permissions,
+  updates and removal.
+
+• The floating video button starts off. Press Ctrl+Shift+] to pop out a
+  video, or enable Show the video pop-out button in Appearance.
+
+• Glass is the default. On Windows 11 22H2 or newer, switch on Windows
+  Settings > Personalization > Colors > Transparency effects. Return to
+  Vesper > Settings > Appearance and adjust Background shade. Home is
+  where the desktop blur is easiest to see. Websites stay opaque. Windows
+  can reduce blur in battery saver, high contrast and remote sessions.
+  Earlier systems have limited support and may display a solid color.
+
+• Close your old browser, then choose Import browser data in setup or
+  Settings. Pick the right Comet, Chrome, Edge, Brave or Vesper profile.
+  You can also select a Chromium profile folder or an HTML bookmark file.
+  Review the categories before importing. History is optional.
+
+• Use Settings > Extensions > uBlock Origin > Add for the full extension.
+  Check the publisher and permissions. Imported extension names help you
+  find Firefox-compatible editions. Chrome packages, cookies and sign-ins
+  stay behind. Password files can be imported separately from Settings >
+  Privacy > Passwords. Protect any exported file as it contains secrets.
+
+• Settings > General lets you switch between Open the home page and
+  Continue where I left off. This controls the next time Vesper opens.
+  It does not add a Windows login item.
+
+• Click the speaker to change the current tab's audio and video level.
+  Reset restores each player's own level. Use the menu's Translate Page
+  command for on-device translation. Language files download on first use.
+
+• Press Ctrl+L for the address bar, Ctrl+T for Home and Ctrl+Shift+P for
+  private browsing. Use + on Home to add a shortcut. Right-click a tile
+  to edit or remove it. Drag to reorder.
+
+• Change the Bookmarks bar in Settings > Appearance. Switch off Bookmark
+  icons only to show titles. Click the lock to inspect the connection.
+
+• Ctrl+J opens Downloads in a tab. Clear history removes finished items
+  from the list while leaving files on disk. Some servers do not support
+  resuming a paused transfer.
+
+• Settings > General > Sleep inactive tabs starts at 45 minutes. Choose
+  Never to turn timed sleep off. A sleeping page reloads on selection.
+  Save important work on sites with custom editors before leaving them.
+
+To reinstall or upgrade, close all Vesper Browser windows first. Windows
+Settings > Apps > Installed apps > Vesper Browser removes the application
+while leaving the profile in place. Back up your profile before trying a
+preview build with important data. Vesper's profile lives under
+%APPDATA%\Vesper\Gecko. Its local cache uses %LOCALAPPDATA%\Vesper\Gecko.
+Do not delete the parent Vesper folders. Earlier versions may use them.

@@ -1,0 +1,54 @@
+/* Local library pages follow the browser palette without overriding sites. */
+@font-face {font-family:VesperUI;src:url(chrome://browser/content/vesper/inter.woff2);font-weight:100 900;}
+:root {
+  color-scheme:dark !important;--color-accent-primary:#90cdbb;--color-accent-primary-hover:#aee0d1;--focus-outline-color:#9bdac9;
+}
+@media -moz-pref("vesper.theme", "paper") {
+  :root {color-scheme:light !important;--color-accent-primary:#2c6356;--color-accent-primary-hover:#21483e;}
+}
+body {font-family:VesperUI,system-ui,sans-serif;}
+
+/* Match the extension manager, tab overview and password manager to the
+ * selected palette. Leave system high-contrast rendering in control. */
+@media not (forced-colors:active) {
+  :root {
+    --vesper-sheet:#191b1b;
+    --vesper-surface:#242827;
+    --vesper-label:#f0f3f2;
+    --vesper-soft:#b0bab6;
+  }
+  @media -moz-pref("vesper.theme", "paper") {
+    :root {
+      --vesper-sheet:#f1f3ee;--vesper-surface:#fff;--vesper-label:#27302e;--vesper-soft:#5c6661;
+    }
+  }
+  @media -moz-pref("vesper.theme", "forest") {
+    :root {--vesper-sheet:#15221e;--vesper-surface:#202f28;--color-accent-primary:#a3d8b8;}
+  }
+  @media -moz-pref("vesper.theme", "ember") {
+    :root {--vesper-sheet:#281f1c;--vesper-surface:#352925;--color-accent-primary:#ebc0a3;}
+  }
+  @media -moz-pref("vesper.theme", "slate") {
+    :root {--vesper-sheet:#192025;--vesper-surface:#222d33;--color-accent-primary:#b9daef;}
+  }
+  @media -moz-pref("vesper.theme", "glass") {
+    :root {--vesper-sheet:#191e1e;--vesper-surface:#232929;--color-accent-primary:#9fded0;}
+  }
+  @media -moz-pref("vesper.theme", "lake") {
+    :root {--vesper-sheet:#172424;--vesper-surface:#202f2e;--color-accent-primary:#a8d5d6;}
+  }
+  @media -moz-pref("vesper.theme", "peak") {
+    :root {--vesper-sheet:#22211e;--vesper-surface:#2c2a25;--color-accent-primary:#e6cf9e;}
+  }
+  :root {
+    --background-color-canvas:var(--vesper-sheet);
+    --background-color-box:var(--vesper-surface);
+    --text-color:var(--vesper-label);
+    --text-color-deemphasized:var(--vesper-soft);
+    --newtab-background-color:var(--vesper-sheet) !important;
+    --newtab-background-color-secondary:var(--vesper-surface) !important;
+    --newtab-text-primary-color:var(--vesper-label) !important;
+    --newtab-primary-action-background:var(--color-accent-primary) !important;
+    --fxview-margin-top:54px;
+  }
+}

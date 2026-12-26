@@ -1,0 +1,6 @@
+A lighter Vesper
+Vesper now starts with fewer idle processes. In General, choose when inactive tabs sleep or keep them awake.
+Bookmarks have more breathing room. Turn titles back on in Appearance if you prefer them.
+Downloads now open in a searchable tab. Press Ctrl+J to find a file, pause a transfer or open its folder.
+A second click on the shortcut brings Vesper forward. Ctrl+N still opens a new window.
+Check for new versions in Settings → Updates. Vesper checks only when you ask.

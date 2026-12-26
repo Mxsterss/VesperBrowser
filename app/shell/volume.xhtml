@@ -1,0 +1,17 @@
+  <panel id="vesper-sound-panel" type="arrow" orient="vertical" position="bottomright topright"
+         role="dialog" aria-labelledby="vesper-sound-title" consumeoutsideclicks="false">
+    <html:div id="vesper-sound">
+      <html:div class="sound-title">
+        <html:span id="vesper-sound-title">Tab volume</html:span>
+        <html:output id="vesper-sound-value" for="vesper-sound-range">100%</html:output>
+      </html:div>
+      <html:div class="sound-controls">
+        <html:button id="vesper-sound-mute" type="button" aria-label="Mute tab">
+          <html:span></html:span>
+        </html:button>
+        <html:input type="range" id="vesper-sound-range" min="0" max="100" step="1" value="100" aria-label="Tab volume"/>
+        <html:button id="vesper-sound-reset" type="button">Reset</html:button>
+      </html:div>
+      <html:span id="vesper-sound-tip">Audio and video in this tab</html:span>
+    </html:div>
+  </panel>

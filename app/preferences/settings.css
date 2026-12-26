@@ -1,0 +1,235 @@
+/* Vesper settings and the native detailed preference views. */
+@import "palette.css";
+/* Match the app before the native category router finishes its first load. */
+:root:not([vesper-prefs-theme]) {background:#191b1b !important;color-scheme:dark !important;}
+@media -moz-pref("vesper.theme", "paper") {
+  :root:not([vesper-prefs-theme]) {background:#f1f3ee !important;color-scheme:light !important;}
+}
+:root:not([vesper-prefs-theme]) #preferences-stack {visibility:hidden;}
+:root[vesper-prefs-theme] :is(#category-sync,#category-home,#category-ai-features,#category-experimental,
+  #category-about-firefox,#category-more-from-mozilla,#helpButton) {display:none !important;}
+:root[vesper-panel] #preferences-stack, :root[vesper-panel] #vesper-return,
+:root:not([vesper-prefs-theme]) #vesper-return, #vesper-preferences[hidden] {display:none !important}
+#vesper-return {
+  position:fixed;inset:auto auto 16px 18px;z-index:2;appearance:none;
+  background:var(--vs-box);color:var(--vs-ink);padding:10px 14px;border:1px solid var(--vs-line);
+  border-radius:12px;box-shadow:0 6px 18px #0001;cursor:pointer;font:500 13px var(--vs-font);
+}
+:root[vesper-panel],:root[vesper-panel] #preferences-body {min-width:0 !important;background:var(--vs-bg) !important;min-height:0 !important; width:100%;height:100%;overflow:hidden;}
+#vesper-preferences {
+  position:fixed;inset:0;z-index:3;display:grid;grid-template-columns:clamp(212px,23vw,255px) minmax(0,1fr);
+  column-gap:clamp(24px,6.1vw,90px);width:auto;max-width:1120px;margin:auto;
+  padding-inline:clamp(20px,4.2vw,55px);background:var(--vs-bg);color:var(--vs-ink);font:14px/1.48 var(--vs-font);
+  --vs-top: clamp(72px,11vh,112px);
+}
+#vesper-preferences * {box-sizing:border-box;letter-spacing:-.01em;}
+#vesper-preferences [hidden] {display:none !important}
+#vesper-preferences :is(h1,h2,h3,p,label,section,nav,aside) {margin:0;padding:0; color:inherit;}
+#vesper-preferences :is(button,input,select) {
+  appearance:none;font-family:inherit;font-size:inherit;line-height:inherit;
+  font-weight:inherit;letter-spacing:inherit;text-align:start;outline:none;
+  margin:0;padding:0;box-shadow:none;background:none;border:0;border-radius:0;color:inherit;
+  box-sizing:border-box;min-width:0;min-height:0;max-width:none;
+}
+#vesper-preferences button {
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .16s, color .16s,transform .24s var(--vs-curve);
+}
+#vesper-preferences :is(button,input,select):focus-visible {outline:2px solid var(--vs-accent) !important;outline-offset:-3px}
+#vesper-preferences :is(button,input,select):disabled {cursor:default; opacity:.5}
+#vesper-preferences svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+#vesper-preferences aside {position:relative;display:flex;flex-direction:column;align-items:stretch;overflow:auto;scrollbar-width:thin;padding-block:var(--vs-top) 24px;}
+#vesper-preferences .vs-back {position:absolute;top:calc(var(--vs-top) * .38);left:11px;gap:9px;color:var(--vs-muted);font-size:13px;}
+#vesper-preferences .vs-back svg {width:16px;height:16px;transition:transform .23s var(--vs-curve)}
+#vesper-preferences .vs-back:hover {color:var(--vs-ink)}
+#vesper-preferences .vs-back:hover svg {transform:translateX(-3px)}
+#vesper-preferences .vs-brand {display:flex;align-items:center;gap:12px;margin:0 0 25px 12px;font:570 23px/1.6 var(--vs-font)}
+#vesper-preferences .vs-brand span {letter-spacing:-.05em}
+#vesper-preferences .vs-brand img {width:30px}
+#vesper-preferences .vs-mark {width:44px; margin:4px;}
+:root[vesper-prefs-theme=paper] #vesper-preferences img {filter:brightness(.19)}
+#vesper-preferences .vs-nav {width:100%;padding:13px 15px;border-radius:11px;font-size:14px;font-weight:470;margin-bottom:4px;gap:14px;color:var(--vs-ink)}
+#vesper-preferences .vs-nav svg {color:var(--vs-muted)}
+#vesper-preferences .vs-nav:hover {background:var(--vs-hover)}
+#vesper-preferences .vs-nav[aria-current] {background:var(--vs-inset);font-weight:550}
+#vesper-preferences .vs-nav[aria-current] svg {color:var(--vs-accent)}
+#vesper-preferences .vs-body {overflow:auto;padding:var(--vs-top) 4px 72px; min-width:0; scrollbar-width:thin;}
+#vesper-preferences .vs-pane {max-width:753px;animation:vs-pane-in .27s var(--vs-curve)}
+#vesper-preferences h1 {font:570 clamp(26px,3vw,34px)/1.15 var(--vs-font);letter-spacing:-.042em;}
+#vesper-preferences h2 {font:510 14px/1.5 var(--vs-font);color:var(--vs-muted);margin-bottom:11px;}
+#vesper-preferences .vs-group {display:block;margin-top:30px;}
+#vesper-preferences .summary {color:var(--vs-muted);font-size:13px;margin:-2px 0 14px;}
+#vesper-preferences .vs-box:not(.nobox) {background:var(--vs-box);border-radius:16px;border:1px solid var(--vs-line);overflow:hidden;box-shadow:0 3px 7px var(--vs-shadow)}
+#vesper-preferences .vs-row {display:flex;align-items:center;justify-content:space-between;width:100%; padding:19px 21px;gap:18px;}
+#vesper-preferences .vs-row+.vs-row {border-top:1px solid var(--vs-line);}
+#vesper-preferences .vs-row.interactive:hover:not(:disabled) {background:var(--vs-hover);}
+#vesper-preferences .vs-row>svg {width:16px;opacity:.8}
+#vesper-preferences .vs-copy {display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere;align-items:flex-start;}
+#vesper-preferences .vs-name {font-size:15px;letter-spacing:-.02em;font-weight:510;}
+#vesper-preferences .vs-detail {font-size:13px;color:var(--vs-muted);max-width:62ch;line-height:1.5;}
+#vesper-preferences .vs-switch {height:23px;width:40px;padding:3px;border-radius:20px;flex-shrink:0;background:color-mix(in srgb,var(--vs-muted) 24%,transparent);transition:background .18s}
+#vesper-preferences .vs-switch::after {display:block;content:"";width:17px;height:17px;border-radius:50%;background:var(--vs-ink);transition:transform .26s var(--vs-curve),background .18s;}
+#vesper-preferences [aria-checked=true] .vs-switch {background:var(--vs-accent)}
+#vesper-preferences [aria-checked=true] .vs-switch::after {transform:translateX(17px);background:var(--vs-on)}
+#vesper-preferences .vs-radio {width:18px;height:18px;display:grid;place-items:center;flex:none;background:var(--vs-inset);border:1px solid color-mix(in srgb,var(--vs-muted) 39%,transparent);border-radius:50%}
+#vesper-preferences [aria-checked=true] .vs-radio {border-color:var(--vs-accent)}
+#vesper-preferences [aria-checked=true] .vs-radio::after {content:"";width:10px;height:10px;border-radius:50%;background:var(--vs-accent);animation:vs-tick .25s var(--vs-curve)}
+#vesper-preferences select {appearance:auto;cursor:pointer;max-width:51%;flex-shrink:0;font:470 13px var(--vs-font);padding:10px 14px;border:1px solid var(--vs-line);background-color:var(--vs-inset);border-radius:10px;text-overflow:ellipsis;}
+#vesper-preferences .tag {display:inline-flex;font-size:12px;font-weight:530;line-height:1.4;padding:6px 10px;border:1px solid var(--vs-line);border-radius:9px;color:var(--vs-muted);background:var(--vs-inset);flex:none;}
+#vesper-preferences .meter {display:flex;gap:11px;align-items:center;}
+#vesper-preferences .vs-number {color:var(--vs-muted);font-size:12px;min-width:36px;font-variant-numeric:tabular-nums;}
+#vesper-preferences .vs-tint {width:clamp(84px,15vw,184px);height:32px;cursor:pointer}
+#vesper-preferences .vs-tint::-moz-range-track {height:5px;border-radius:5px;background:var(--vs-hover)}
+#vesper-preferences .vs-tint::-moz-range-progress {height:5px;border-radius:5px;background:var(--vs-accent)}
+#vesper-preferences .vs-tint::-moz-range-thumb {width:14px;height:14px;border:0;background:var(--vs-accent)}
+#vesper-preferences .vs-swatches {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+#vesper-preferences .vs-swatch {display:grid;grid-template-rows:1fr auto;gap:8px;place-items:center;background:var(--vs-box);border-radius:12px;overflow:hidden;border:1px solid var(--vs-line);padding:6px 6px 9px;}
+#vesper-preferences .vs-swatch:hover {transform:translateY(-2px);background:var(--vs-inset);}
+#vesper-preferences .vs-swatch[aria-pressed=true] {border-color:var(--vs-accent);box-shadow:0 0 0 1px var(--vs-accent)}
+#vesper-preferences .mini {position:relative;width:100%;aspect-ratio:1.8;background:var(--shade);border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px #fff1}
+#vesper-preferences .mini .bar {height:26%;display:block;background:rgb(5 10 12 / 25%);padding:3% 6%}
+#vesper-preferences .mini .bar::before {content:"";display:block;width:40%;height:100%;background:#fff3;border-radius:4px}
+#vesper-preferences .mini .canvas {position:absolute;inset:54% 26% 32%;border-radius:8px;background:rgb(9 17 20 / 46%);border:1px solid #fff3}
+#vesper-preferences [data-theme=glass] .mini {background:#49656a}
+#vesper-preferences [data-theme=glass] .mini::before {content:"";position:absolute;inset:-28%;background:url("../welcome.jpg") center/cover;filter:blur(13px);opacity:.69}
+#vesper-preferences [data-theme=peak] .mini {background:url("../welcome.jpg") center/cover}
+#vesper-preferences [data-theme=lake] .mini {background:url("../lake.jpg") center/cover}
+#vesper-preferences .mini .bar {position:relative}
+#vesper-preferences .vs-label {font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.025em}
+#vesper-preferences .vs-primary {background:var(--vs-accent);color:var(--vs-on);border-radius:24px;padding:12px 21px;font-weight:550;justify-content:center;flex:none}
+#vesper-preferences .vs-primary:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+#vesper-preferences .vs-query {gap:12px;padding:14px 18px;}
+#vesper-preferences .vs-field {flex:1;min-width:0;width:100%;padding:11px 15px;border:1px solid var(--vs-line);border-radius:24px;color:inherit;background:var(--vs-bg);font:inherit;}
+#vesper-preferences .vs-field::placeholder {color:var(--vs-muted);opacity:1;}
+#vesper-preferences .vs-results {padding:8px 20px 17px;font-size:13px;color:var(--vs-muted);}
+#vesper-preferences .vs-result-list:not(:empty) {border-block:1px solid var(--vs-line);background:var(--vs-inset);}
+#vesper-preferences .vs-actions {display:flex;align-items:center;gap:12px;}
+#vesper-preferences .vs-mini-link {font-size:13px;padding:9px;color:var(--vs-muted);}
+#vesper-preferences .vs-mini-link:hover {text-decoration:underline;color:var(--vs-ink);}
+#vesper-preferences [data-catalog=ublock]:not([hidden]) {border-top:1px solid var(--vs-line);}
+#vs-status {position:fixed;left:50%;bottom:21px;translate:-50%;max-width:calc(100% - 32px);font-size:13px; padding:11px 20px; border-radius:13px;background:var(--vs-inset);border:1px solid var(--vs-line);box-shadow:0 5px 25px var(--vs-shadow);animation:vs-pane-in .22s var(--vs-curve)}
+#vs-status.error {color:var(--vs-danger)}
+@keyframes vs-pane-in {from {opacity:0;transform:translateY(7px)}}
+@keyframes vs-tick {from {transform:scale(.3)}}
+@media (max-width:940px){
+  #vesper-preferences {grid-template-columns:196px minmax(0,1fr);gap:25px;padding-inline:24px}
+  #vesper-preferences .vs-nav {font-size:13px;gap:10px;padding:12px}
+  #vesper-preferences .vs-row {padding:16px;}
+  #vesper-preferences .vs-swatches {gap:8px;}
+  #vesper-preferences .vs-name {font-size:14px}
+}
+@media (max-width:766px){
+  #vesper-preferences {grid-template-columns:54px minmax(0,1fr);gap:18px;padding-inline:14px;--vs-top:52px}
+  #vesper-preferences aside {align-items:center}
+  #vesper-preferences .vs-brand{margin:0 0 18px}
+  #vesper-preferences .vs-nav span,#vesper-preferences .vs-brand span {display:none}
+  #vesper-preferences .vs-nav {padding:14px;justify-content:center}
+  #vesper-preferences .vs-back {font-size:0;left:17px}
+  #vesper-preferences .vs-swatch {padding:4px 4px 6px}
+}
+@media (max-width:580px){
+  #vesper-preferences .vs-swatches {grid-template-columns:repeat(2,1fr)}
+  #vesper-preferences .vs-row:has(select,.meter,.vs-primary){flex-direction:column;align-items:stretch;gap:10px}
+  #vesper-preferences select {max-width:100%;}
+  #vesper-preferences .vs-tint {flex:1}
+}
+@media (max-height:540px){#vesper-preferences {--vs-top:47px} #vesper-preferences .vs-back {top:14px}}
+@media(prefers-reduced-motion:reduce){#vesper-preferences * {animation:none !important;transition:none !important}}
+@media(forced-colors:active){#vesper-preferences :is(.vs-radio,.vs-switch){border:1px solid CanvasText}#vesper-preferences [aria-checked=true] :is(.vs-radio,.vs-switch)::after{background:Highlight}}
+
+/* Manual update center. The local landscape and progress ring animate only
+ * during a user-initiated operation, with a static reduced-motion state. */
+#vesper-preferences .vs-update {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(15px,3vw,38px);
+  margin-top:28px;
+  background:var(--vs-box);
+  border:1px solid var(--vs-line);
+  padding:clamp(22px,3.2vw,36px);
+  border-radius:21px;
+  min-height:222px;
+  --vu-art:url("../welcome.jpg");
+}
+:root:is([vesper-prefs-theme=lake],[vesper-prefs-theme=forest],[vesper-prefs-theme=slate])
+  #vesper-preferences .vs-update {--vu-art:url("../lake.jpg");}
+#vesper-preferences .vu-art {
+  position:relative;display:grid;place-items:center;flex:none;
+  width:clamp(110px,13vw,154px);
+  aspect-ratio:1;
+  border-radius:100%;
+  border:1px solid color-mix(in srgb,var(--vs-accent) 20%,transparent);
+  isolation:isolate;
+}
+#vesper-preferences .vu-scene {
+  display:grid;place-items:center;
+  overflow:hidden;
+  position:absolute;inset:8px;
+  box-shadow:inset 0 0 0 1px #ffffff24;
+  border-radius:inherit;background:#394e49;
+}
+#vesper-preferences .vu-scene::before {
+  content:"";position:absolute;inset:0;
+  background:var(--vu-art) 48% 45% / cover;
+  filter:saturate(.82) brightness(.84);
+  border-radius:inherit;
+}
+#vesper-preferences .vu-mark {
+  width:42%;height:42%;mask:url("../vesper.svg") center/contain no-repeat;
+  background:#fffcf2;position:relative;
+}
+#vesper-preferences .vu-art .vu-ring {
+  position:absolute;inset:-5.3%;
+  width:110.6%;height:110.6%;stroke-width:.47;
+  stroke:var(--vs-accent);stroke-dasharray:0 100;opacity:0;
+  transition:stroke-dasharray .24s ease-out,opacity .17s;
+}
+#vesper-preferences .vu-art .vu-done {
+  display:none;position:absolute;
+  color:#fffef6;width:48%;height:48%;
+  stroke-dasharray:24;stroke-width:1.85;
+}
+#vesper-preferences .vs-update:is([data-phase=current],[data-phase=ready]) {
+  & .vu-mark {display:none;}
+  & .vu-done {display:block;animation:vu-draw .53s var(--vs-curve) both;}
+  & .vu-ring {opacity:1;stroke-dasharray:100 100;}
+}
+#vesper-preferences .vs-update:is([data-phase=checking],[data-phase=comparing],[data-phase=verifying],[data-phase=closing]) {
+  & .vu-ring {opacity:1;stroke-dasharray:31 69;animation:vu-orbit 1.28s linear infinite;}
+  & .vu-mark {animation:vu-breathe 1.35s ease-in-out infinite;}
+}
+#vesper-preferences .vs-update[data-phase=downloading] .vu-ring {opacity:1;}
+#vesper-preferences .vs-update[data-phase=error] .vu-art {border-color:var(--vs-danger);}
+#vesper-preferences .vu-info {flex:1;min-width:0;}
+#vesper-preferences .vu-status h2 {color:var(--vs-ink);font:560 22px/1.32 var(--vs-font);letter-spacing:-.038em;margin-bottom:8px;}
+#vesper-preferences .vu-status p {color:var(--vs-muted);font-size:14px;line-height:1.55;}
+#vesper-preferences .vu-controls {margin-top:22px;}
+#vesper-preferences .vu-buttons {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#vesper-preferences .vu-buttons button {font-size:13px;line-height:1.3;font-weight:555;gap:8px;min-height:40px;}
+#vesper-preferences .vu-buttons .vs-primary {padding:11px 18px;}
+#vesper-preferences .vu-buttons .vs-primary:focus-visible {outline:2px solid var(--vs-accent) !important;outline-offset:3px;}
+#vesper-preferences .vu-buttons button svg {width:16px;height:16px;}
+#vesper-preferences .vu-secondary {padding:10px 13px;border-radius:20px;color:var(--vs-muted);}
+#vesper-preferences .vu-secondary:hover {background:var(--vs-hover);color:var(--vs-ink);}
+#vesper-preferences .vu-transfer {display:flex;align-items:center;gap:14px;font-size:12px;margin-bottom:7px;flex-wrap:wrap;}
+#vesper-preferences .vu-progress {appearance:none;border:none;overflow:clip;flex:1;height:5px;min-width:72px;border-radius:6px;background:var(--vs-inset);}
+#vesper-preferences .vu-progress::-moz-progress-bar {background:var(--vs-accent);border-radius:inherit;}
+#vesper-preferences .vu-amount {font-variant-numeric:tabular-nums;color:var(--vs-muted);}
+#vesper-preferences .vu-notice {font-size:12.5px;color:var(--vs-muted);line-height:1.65;margin-top:16px;padding:0 4px;}
+#vesper-preferences .vu-notes .vs-box {padding:20px 23px;animation:vs-pane-in .35s var(--vs-curve);}
+#vesper-preferences .vu-notes h3 {font:550 16px var(--vs-font);margin-bottom:12px;letter-spacing:-.024em;}
+#vesper-preferences .vu-notes ul {margin:0;padding-inline-start:18px;display:grid;gap:9px;color:var(--vs-muted);}
+#vesper-preferences .vu-notes li {padding-inline-start:4px;line-height:1.55;overflow-wrap:anywhere;}
+#vesper-preferences .vu-notes li::marker {color:var(--vs-accent);}
+@keyframes vu-orbit {to{transform:rotate(360deg)}}
+@keyframes vu-breathe {50%{transform:scale(.87);opacity:.72;}}
+@keyframes vu-draw {from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media (max-width:600px) {
+  #vesper-preferences .vs-update {flex-direction:column-reverse;align-items:flex-start;padding:19px;}
+  #vesper-preferences .vu-art {width:84px;}
+  #vesper-preferences .vu-status h2 {font-size:19px;}
+}
+@media -moz-pref("vesper.reduceMotion") {
+  #vesper-preferences * {animation:none !important;transition:none !important;}
+}

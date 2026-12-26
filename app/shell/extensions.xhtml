@@ -1,0 +1,23 @@
+        <hbox class="vesper-ext-heading" align="center">
+          <html:h1>Extensions</html:h1>
+          <toolbarbutton id="vesper-extension-add" class="subviewbutton"
+                         label="Add" tooltiptext="Find extensions" aria-label="Find extensions"/>
+        </hbox>
+        <vbox class="panel-subview-body" context="unified-extensions-context-menu">
+          <html:div id="unified-extensions-messages-container"/>
+          <vbox id="vesper-pinned-extensions" context=""/>
+          <vbox id="overflowed-extensions-list"/>
+          <vbox id="unified-extensions-area"/>
+          <vbox class="unified-extensions-list"/>
+          <vbox id="unified-extensions-empty-state" context="" hidden="true">
+            <html:div class="vesper-ext-illustration" aria-hidden="true">
+              <html:span/><html:span/><html:span/>
+            </html:div>
+            <html:h2/>
+            <description/>
+          </vbox>
+        </vbox>
+        <toolbarseparator/>
+        <toolbarbutton id="unified-extensions-manage-extensions"
+                       class="subviewbutton panel-subview-footer-button unified-extensions-manage-extensions"
+                       label="Manage extensions"/>

@@ -1,0 +1,783 @@
+/* Vesper window chrome. All page and toolbar pixels retain their own alpha.
+ * Only Gecko's compositor and the OS draw the backdrop. */
+@font-face { font-family: Vesper UI; src: url("../inter.woff2"); font-weight: 100 900; }
+:root[vesper] {
+  --vs-ink: #f0f3f2;
+  --vs-muted: #abb4b3;
+  --vs-line: rgb(246 255 253 / 10%);
+  --vs-hover: rgb(255 255 255 / 8%);
+  --vs-pressed: rgb(255 255 255 / 13%);
+  --vs-select: rgb(255 255 255 / 14%);
+  --vs-glass: #212729;
+  --vs-base: #2b3335;
+  --vs-popup: #252929;
+  --vs-input: rgb(10 14 15 / 47%);
+  --vs-accent: #8ad8cd;
+  --vs-over: #172321;
+  --vs-gutter: 6px;
+  --vs-font: "Vesper UI", "Segoe UI", sans-serif;
+  --vs-ease: cubic-bezier(.22,.91,.26,1);
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-color: var(--vs-ink) !important;
+  --toolbar-field-color: var(--vs-ink) !important;
+  --toolbar-field-focus-color: var(--vs-ink) !important;
+  --toolbox-text-color: var(--vs-ink) !important;
+  --toolbox-text-color-inactive: var(--vs-ink) !important;
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --toolbox-background-image: none !important;
+  --toolbarbutton-icon-fill: currentColor !important;
+  --toolbarbutton-hover-background: var(--vs-hover) !important;
+  --toolbarbutton-active-background: var(--vs-pressed) !important;
+  --toolbarbutton-background-color-hover: var(--vs-hover) !important;
+  --toolbarbutton-background-color-active: var(--vs-pressed) !important;
+  --toolbarbutton-border-radius: 8px !important;
+  --toolbarbutton-inner-padding: 7px !important;
+  --lwt-text-color: var(--vs-ink) !important;
+  --toolbar-field-background-color: var(--vs-input) !important;
+  --toolbar-field-focus-background-color: var(--vs-popup) !important;
+  --focus-outline-color: var(--vs-accent) !important;
+  --tab-min-height: 31px !important;
+  --tab-border-radius: 9px !important;
+  --tab-block-margin: 5px !important;
+  --tab-selected-bgcolor: var(--vs-select) !important;
+  --tab-selected-textcolor: var(--vs-ink) !important;
+  --tab-selected-outline-color: var(--vs-line) !important;
+  --tab-hover-background-color: var(--vs-hover) !important;
+  --arrowpanel-background: var(--vs-popup) !important;
+  --arrowpanel-color: var(--vs-ink) !important;
+  --arrowpanel-border-color: var(--vs-line) !important;
+  --arrowpanel-border-radius: 14px !important;
+  --panel-separator-color: var(--vs-line) !important;
+  --urlbar-height: 34px !important;
+  --urlbar-min-height: 34px !important;
+  background: var(--vs-glass) !important;
+  color-scheme: dark !important;
+  color: var(--vs-ink) !important;
+  font: 12.5px var(--vs-font);
+}
+:root[vesper-live] { --vs-glass: rgb(14 22 24 / var(--vesper-tint)); --vs-base: rgb(202 223 222 / 8%); }
+:root[vesper="peak"] { --vs-glass: #252622; --vs-base: transparent; --vs-accent: #e2c697; }
+:root[vesper="lake"] { --vs-glass: #1d2b2e; --vs-base: transparent; --vs-accent: #acdbe0; }
+:root[vesper="peak"] { --vs-popup:#2c2a25;--vs-muted:#c4beb0; }
+:root[vesper="lake"] { --vs-popup:#202f2e;--vs-muted:#afc4c4; }
+:root[vesper="graphite"] { --vs-glass: #191b1c; --vs-base: #202324; }
+:root[vesper="paper"] {
+  --vs-ink: #27322f; --vs-muted: #56605c; --vs-base:#e7e9e3; --vs-popup: #fcfcf8;
+  --vs-glass: #d7dcd7; --vs-select: #fafbf9; --vs-input: rgb(255 255 255 / 68%);
+  --vs-line: rgb(10 28 20 / 13%); --vs-hover: rgb(20 30 25 / 8%);
+  --vs-pressed: rgb(20 30 25 / 12%); --vs-accent: #20685f;
+  color-scheme: light !important;
+}
+:root[vesper] body, :root[vesper] #navigator-toolbox, :root[vesper] #navigator-toolbox > toolbar,
+:root[vesper] #browser, :root[vesper] #tabbrowser-tabbox, :root[vesper] #tabbrowser-tabpanels {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+:root[vesper] #navigator-toolbox, :root[vesper] #navigator-toolbox toolbar {
+  font-family: var(--vs-font) !important;
+  color: var(--vs-ink) !important;
+  opacity: 1 !important;
+}
+:root[vesper] #navigator-toolbox { position: relative; z-index: 3; }
+:root[vesper] #TabsToolbar {
+  min-height: 41px !important;
+  padding: 0 !important;
+  -moz-window-dragging: drag;
+}
+:root[vesper] #TabsToolbar .titlebar-spacer[type="pre-tabs"] {
+  width: 7px !important;
+  min-width: 7px !important;
+}
+/* Real non-interactive titlebar space stays available even at tab overflow. */
+:root[vesper] #TabsToolbar .toolbar-items { min-width: 0; align-items: center !important; }
+:root[vesper] #TabsToolbar-customization-target { align-items: center !important; }
+:root[vesper]:not([customizing]) #TabsToolbar-customization-target > toolbarspring {
+  min-width: clamp(42px,8vw,95px) !important;
+  max-width: none !important;
+  pointer-events: auto !important;
+  -moz-window-dragging: drag !important;
+}
+:root[vesper] #TabsToolbar .titlebar-buttonbox-container { align-self: stretch; }
+:root[vesper][vesper-os="win"] .titlebar-button {
+  appearance: none !important;
+  color: var(--vs-ink) !important;
+  width: clamp(34px,4.7vw,46px) !important;
+  padding: 0 !important;
+  opacity: .88;
+}
+:root[vesper][vesper-os="win"] .titlebar-button:hover { opacity:1; }
+:root[vesper] #tabbrowser-tabs { margin: 0 !important; border: 0 !important; padding: 0 !important; }
+:root[vesper] #tabbrowser-tabs::before {content:none !important;}
+/* Profiles upgraded from 0.5.0 may have this widget in any toolbar.
+ * The native list is now a subview of the main menu. */
+:root[vesper] :is(#alltabs-button,#wrapper-alltabs-button) {display:none !important;}
+:root[vesper] .tabbrowser-tab {
+  color: var(--vs-muted) !important;
+  font: 500 12px var(--vs-font) !important;
+  opacity: 1 !important;
+  padding-inline: 2px !important;
+}
+/* The native strip transitions max-width to 0.1px and removes the tab on
+ * transitionend. A fixed width on the tab itself breaks BOTH directions. */
+:root[vesper] #tabbrowser-tabs[orient="horizontal"] { --tab-max-width: 222px; }
+:root[vesper-motion] #tabbrowser-tabs[orient="horizontal"] {
+  --tab-width-transition: min-width 170ms var(--vs-ease), max-width 170ms var(--vs-ease);
+}
+:root[vesper] #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned],[fadein]) {
+  --tab-width-transition: min-width 120ms cubic-bezier(.27,.12,.17,1), max-width 120ms cubic-bezier(.27,.12,.17,1);
+  padding-inline: 0 !important;
+}
+:root[vesper]:not([vesper-motion]) #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab {
+  --tab-width-transition: none;
+}
+:root[vesper] .tabbrowser-tab:is([selected],[visuallyselected],:hover) { color: var(--vs-ink) !important; }
+:root[vesper] .tabbrowser-tab .tab-background {
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+:root[vesper] .tabbrowser-tab .tab-content { padding-inline: 11px 6px !important; }
+:root[vesper] .tabbrowser-tab[pinned] .tab-content { padding-inline: 10px !important; }
+:root[vesper] .tabbrowser-tab:hover .tab-background { background:var(--vs-hover) !important; }
+:root[vesper] .tabbrowser-tab:is([visuallyselected],[multiselected]) .tab-background {
+  background:var(--vs-select) !important; border-color:var(--vs-line) !important;
+}
+:root[vesper] :is(.tab-label-container,.tab-label,.tab-content,.tab-icon-image) { opacity:1 !important; }
+:root[vesper] .tab-close-button { border-radius: 6px !important; }
+:root[vesper] #nav-bar { min-height: 40px !important; padding: 0 6px 5px !important; }
+:root[vesper] #nav-bar-customization-target { align-items:center !important; }
+:root[vesper] #nav-bar .toolbarbutton-1, :root[vesper] #TabsToolbar .toolbarbutton-1 {
+  padding-inline: 1px !important;
+  color: var(--vs-ink) !important;
+}
+:root[vesper] #nav-bar .toolbarbutton-1:not([disabled]) .toolbarbutton-icon { opacity: .93; }
+:root[vesper] #urlbar-container {
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin-inline: 7px !important;
+  align-self:center;
+}
+:root[vesper] #urlbar {
+  font: 400 12.5px var(--vs-font) !important;
+  --urlbar-height: 34px !important;
+  --urlbar-border-radius:17px !important;
+  --urlbar-box-background-color:var(--vs-hover) !important;
+  --urlbar-box-background-color-focus:var(--vs-hover) !important;
+  --urlbar-box-background-color-hover:var(--vs-pressed) !important;
+  --urlbar-box-background-color-active:var(--vs-select) !important;
+  --urlbar-background-border-radius:17px !important;
+  --urlbarview-border-radius:17px !important;
+  color: var(--vs-ink) !important;
+}
+:root[vesper] #urlbar-input { color:var(--vs-ink) !important; font: inherit !important; }
+:root[vesper] #urlbar-input::placeholder { color:var(--vs-muted) !important; opacity:.95; }
+:root[vesper] .urlbar-background {
+  background: var(--vs-input) !important;
+  border: 1px solid var(--vs-line) !important;
+  border-radius: 17px !important;
+  box-shadow:none !important;
+  outline:0 !important;
+}
+:root[vesper] #urlbar[focused] .urlbar-background { border-color:color-mix(in srgb,var(--vs-accent) 48%,transparent) !important; }
+:root[vesper] #urlbar[open] .urlbar-background,
+:root[vesper] .urlbarView-background {
+  background:var(--vs-popup) !important;
+  box-shadow:0 12px 32px rgb(3 8 10 / 25%) !important;
+  border:1px solid var(--vs-line) !important;
+  border-radius: 17px !important;
+}
+:root[vesper] .urlbarView { color:var(--vs-ink) !important; font-family:var(--vs-font); }
+:root[vesper] .urlbarView-row-inner { border-radius: 9px !important; }
+:root[vesper] .urlbarView-row:is([selected],:hover) .urlbarView-row-inner {
+  background:var(--vs-pressed) !important; color:var(--vs-ink) !important;
+}
+:root[vesper] #searchmode-switcher { color:var(--vs-muted) !important; }
+/* No install-site or player pop-outs in the address field. Keep their
+ * actual commands in the browser menus, along with the native shortcuts. */
+:root[vesper] #urlbar :is(#taskbar-tabs-button,#picture-in-picture-button,#split-view-button) {display:none !important;}
+:root[vesper] #urlbar :is(#page-action-buttons > .urlbar-page-action,#identity-permission-box,#trust-icon-container.secure) {
+  box-sizing:border-box;
+  min-width:28px;
+  height:28px;
+  margin:0 !important;
+  padding-inline:6px !important;
+  align-items:center;
+  justify-content:center;
+  border-radius:50px;
+}
+:root[vesper] #trust-icon-container.secure:not(.inactive,.warning,.breached,.insecure,.scanning,.has-blocked-trackers,.exception,.unprotected,.mixed) {
+  list-style-image:url("lock.svg");
+}
+:root[vesper] #star-button[starred] {fill:var(--vs-accent) !important;}
+:root[vesper] #trustpanel-popup {font:450 12.5px var(--vs-font);}
+:root[vesper] #trustpanel-popup:is([connection="secure"],[connection="secure-ev"],[connection="secure-etsi"])[tracking-protection="enabled"] {
+  & #trustpanel-header-row {
+    align-items:center;
+    padding:8px 0 8px 16px;
+    border-bottom:1px solid var(--vs-line);
+  }
+  & #trustpanel-popup-host-wrapper {font-weight:600;gap:5px;}
+  & #trustpanel-popup-connection {border-radius:9px;font-weight:460;}
+  & #trustpanel-connection-icon {margin-inline-end:6px;}
+  & #trustpanel-graphic-section:has(#trustpanel-blocker-section[hidden]) {display:none;}
+  & #trustpanel-etp-description {color:var(--vs-muted);line-height:1.45;}
+  & #trustpanel-toggle-section {margin-block:15px;}
+}
+:root[vesper] #trustpanel-popup[tracking-protection="enabled"]:not([connection="not-secure"],[connection="cert-error-page"]) {
+  --trustpanel-highlight-bg:color-mix(in srgb,var(--vs-accent) 9%,transparent);
+  --trustpanel-image-legacy:url("chrome://browser/content/vesper/shell/protection.svg");
+  --trustpanel-image-nova:var(--trustpanel-image-legacy);
+  & :is(#trustpanel-graphic-image-legacy,#trustpanel-graphic-image) {
+    fill:var(--vs-accent);width:38px;height:38px;align-self:center;
+  }
+}
+:root[vesper] #vesper-volume { list-style-image: url("speaker.svg"); }
+/* Keep Places in charge of the toolbar including the overflow chevron,
+ * drag targets, folder navigation, tooltips and keyboard focus. */
+:root[vesper] #PersonalToolbar {
+  padding:3px 7px 5px !important;
+  border-block-start:1px solid var(--vs-line) !important;
+  color:var(--vs-ink);
+  font:470 12px var(--vs-font);
+}
+:root[vesper]:not([customizing]) #PersonalToolbar:has(#PlacesToolbarItems > .bookmark-item)
+  :is(#import-button,#aboutwelcome-button,#fxms-bmb-button) {display:none !important;}
+:root[vesper-bookmark-icons] #PersonalToolbar {
+  padding-inline-start:3px !important;
+  --toolbarbutton-padding-inner:11px;
+  --toolbarbutton-padding-outer:1px;
+}
+:root[vesper] #PlacesToolbarItems > .bookmark-item {
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box;
+  padding:0 10px !important;
+  min-height:27px !important;
+  margin:0 1px !important;
+  border-radius:100px !important;
+  border:1px solid transparent !important;
+  &:hover {background:var(--vs-hover) !important;border-color:var(--vs-line) !important;}
+  &:is([open="true"],[vesper-current],:hover:active) {
+    background:var(--vs-select) !important;
+    border-color:color-mix(in srgb,var(--vs-ink) 14%,transparent) !important;
+  }
+  &[vesper-current]:hover {background:color-mix(in srgb,var(--vs-ink) 20%,transparent) !important;}
+  &:focus-visible {outline:2px solid var(--vs-accent) !important;outline-offset:-2px;}
+  & > .toolbarbutton-icon {width:16px !important;height:16px !important;object-fit:contain;}
+  &[label]:not([label=""]) > .toolbarbutton-icon {margin-inline-end:6px !important;}
+}
+:root[vesper-motion] #PlacesToolbarItems > .bookmark-item {
+  transition:background-color .14s ease,border-color .14s ease;
+  & > .toolbarbutton-icon {transition:transform .18s var(--vs-ease);}
+  &:hover:active > .toolbarbutton-icon {transform:scale(.9);}
+}
+:root[vesper-bookmark-icons]:not([customizing]) #PlacesToolbarItems > .bookmark-item[scheme] {
+  width:38px !important;
+  flex:none !important;
+  &[scheme] > .toolbarbutton-icon {margin:0 !important;}
+  & > .toolbarbutton-text {display:none !important;}
+  &[vesper-letter]:not([image]) > .toolbarbutton-icon {display:none !important;}
+  &[vesper-letter]:not([image])::before {
+    content:attr(vesper-letter);width:16px;height:16px;
+    display:grid;place-content:center;border-radius:5px;
+    background:var(--vs-select);color:var(--vs-ink);font:640 10px var(--vs-font);
+  }
+}
+@media (forced-colors:active) {
+  :root[vesper] #PlacesToolbarItems > .bookmark-item:is([vesper-current],:hover,[open]) {
+    outline:1px solid Highlight !important;outline-offset:-1px;
+  }
+}
+:root[vesper] #tabbrowser-tabbox { position:relative; }
+:root[vesper] #tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer { border:0 !important; }
+:root[vesper-frame]:not([inFullscreen],[inDOMFullscreen],[chromehidden~="toolbar"]) #tabbrowser-tabbox {
+  margin: 0 var(--vs-gutter) var(--vs-gutter);
+  border-radius: 12px !important;
+  overflow: clip !important;
+  clip-path: inset(0 round 12px);
+}
+/* Gecko uses this paint while waiting for the first frame from a new
+ * content process. Keep that surface in the chosen theme as well. */
+:root[vesper][vesper-os] { --tabpanel-background-color: #202524 !important; }
+:root[vesper="paper"][vesper-os] { --tabpanel-background-color: #e7e9e3 !important; }
+:root[vesper="forest"][vesper-os] { --tabpanel-background-color: #18251f !important; }
+:root[vesper="slate"][vesper-os] { --tabpanel-background-color: #1b242c !important; }
+:root[vesper="ember"][vesper-os] { --tabpanel-background-color: #2a211e !important; }
+:root[vesper] #tabbrowser-tabpanels { background: var(--tabpanel-background-color) !important; }
+:root[vesper-home] #tabbrowser-tabpanels { background: var(--vs-base) !important; }
+:root[vesper-home][vesper="peak"] #tabbrowser-tabpanels { background: url("../welcome.jpg") center 48% / cover !important; }
+:root[vesper-home][vesper="lake"] #tabbrowser-tabpanels { background: url("../lake.jpg") center / cover !important; }
+:root[vesper-home] :is(.browserContainer,.browserStack,.browserSidebarContainer,browser[transparent]) {
+  background-color: transparent !important;
+}
+/* This label never receives input. The original, full editor remains the
+ * only address field. Ellipsize from the left to keep the true suffix visible. */
+#vesper-domain {
+  display:none;
+  pointer-events:none;user-select:none;
+  position:absolute;inset:0;
+  align-items:center;
+  gap:7px;
+  color:var(--vs-ink);
+  font:470 12.5px var(--vs-font);
+  white-space:nowrap;direction:ltr;
+  overflow:hidden;
+}
+#vesper-domain-tail {min-width:0;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left;}
+#vesper-domain-text {unicode-bidi:isolate;}
+#vesper-domain-icon {display:grid;place-items:center;flex:none;width:16px;height:16px;}
+#vesper-domain-icon > image {width:16px;height:16px;object-fit:contain;display:block;}
+#vesper-domain-icon:not([has-icon]) {
+  -moz-context-properties: fill;fill:var(--vs-muted);
+  background:url("chrome://global/skin/icons/defaultFavicon.svg") center/16px 16px no-repeat;
+}
+:root[vesper] #urlbar[vesper-domain][pageproxystate="valid"]:not([focused],[open],[usertyping],[searchmode],:focus-within) {
+  & #vesper-domain { display:flex; }
+  & :is(#urlbar-input,#urlbar-scheme) {opacity:0 !important;}
+  & .urlbar-input-box {mask-image:none !important;}
+  /* The security button stays fully usable. Keep warnings in their
+   * original leading position on insecure and exceptional origins. */
+  &:has(#trust-icon-container.secure) {
+    & .urlbar-input-container {column-gap:0 !important;}
+    & #trust-icon-container {order:1;}
+    & #identity-box {order:2;margin-inline-start:0 !important;}
+    & :is(#urlbar-revert-button-container,.urlbar-go-button,#page-action-buttons) {order:3;}
+    & .urlbar-input-box {margin-inline:9px 6px;}
+  }
+}
+/* A shallow wash and a fine moving edge stay clipped inside the address pill. */
+:root[vesper] #vesper-progress-track {
+  --vs-beam:color-mix(in srgb,var(--vs-accent) 72%,#00e4ed);
+  position:absolute;inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  overflow:clip;
+  contain:paint;
+}
+:root[vesper=paper] #vesper-progress-track {--vs-beam:#187975}
+:root[vesper]:is([vesper=peak],[vesper=ember]) #vesper-progress-track {--vs-beam:var(--vs-accent);}
+:root[vesper] #urlbar:is([open],[usertyping],[searchmode]) #vesper-progress-track {visibility:hidden;}
+#vesper-progress {
+  position:absolute;inset:0;
+  opacity:0;
+  transform-origin:left center;
+  background:linear-gradient(to right,transparent,color-mix(in srgb,var(--vs-beam) 6%,transparent) 44%,
+    color-mix(in srgb,var(--vs-beam) 9%,transparent) 86%,transparent);
+}
+#vesper-progress::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:1.6px;
+  background:linear-gradient(to right,transparent,
+    color-mix(in srgb,var(--vs-beam) 25%,transparent) 13%,var(--vs-beam) 87%,
+    color-mix(in srgb,var(--vs-beam) 77%,transparent) 97%,transparent);
+  filter:drop-shadow(0 -1px 3px color-mix(in srgb,var(--vs-beam) 48%,transparent));
+}
+#vesper-progress.moving, #vesper-progress.complete {opacity:1;}
+#vesper-progress.done {opacity:0;}
+:root[vesper-motion] #vesper-progress.moving {
+  transition:transform 300ms cubic-bezier(.15,.55,.3,.98), opacity 90ms;
+}
+:root[vesper-motion] #vesper-progress.complete {transition:transform 270ms var(--vs-ease);}
+:root[vesper-motion] #vesper-progress.done {transition:opacity 320ms ease-out;}
+@media (forced-colors:active) {
+  #vesper-progress::after {background:Highlight;forced-color-adjust:none;}
+  #vesper-domain {color:FieldText;}
+}
+:root[vesper-motion] :is(.toolbarbutton-icon,.tab-background,.tab-close-button,.urlbar-background) {
+  transition: background-color 170ms, border-color 180ms, box-shadow 210ms, color 180ms !important;
+}
+:root[vesper-motion] #urlbar[open] .urlbarView { animation:vs-unfold 230ms var(--vs-ease); transform-origin:top; }
+@keyframes vs-unfold { from {opacity:0;transform:translateY(-7px) scaleY(.95)} to {opacity:1;transform:none} }
+:root[vesper] :is(#fxa-toolbar-menu-button, #appMenu-fxa-status2, #appMenu-create-profile-button,
+  #appMenu-profiles-button, #appMenu-fxa-separator, #appMenu-fxa-sign-in-promo, #appMenu-referrals-button,
+  #appMenu-menu-message, #appMenu-new-ai-window-button, #appMenu-new-classic-window-button,
+  #appMenu-chats-history-button, #appMenu-nova-fxa-label, #appMenu-referrals-separator,
+  #ai-window-toggle,#smartwindow-group-tabs-button,#firefox-view-button,#sidebar-button) { display:none !important; }
+@media (forced-colors: active) {
+  :root[vesper] { --vs-base: Canvas; --vs-glass: Canvas; --vs-ink: CanvasText; --vs-accent: AccentColor; }
+  :root[vesper] .tabbrowser-tab[visuallyselected] .tab-background { border-color:Highlight !important; }
+}
+
+/* Native window commands and hit testing remain with Gecko. Draw the four
+   glyphs ourselves so systems missing Segoe Fluent Icons still render them. */
+:root[vesper][vesper-os="win"] .titlebar-button::before {
+  content: "" !important; width:12px; height:12px; background:currentColor;
+  mask: var(--vs-caption) center / contain no-repeat;
+}
+:root[vesper] .titlebar-min { --vs-caption:url("min.svg"); }
+:root[vesper] .titlebar-max { --vs-caption:url("max.svg"); }
+:root[vesper] .titlebar-restore { --vs-caption:url("restore.svg"); }
+:root[vesper] .titlebar-close { --vs-caption:url("close.svg"); }
+:root[vesper] #TabsToolbar-customization-target > toolbarspring { align-self: stretch; }
+:root[vesper] .tabbrowser-tab .tab-label { color:inherit !important; }
+
+:root[vesper-live] #navigator-toolbox {
+  background:rgb(8 14 16 / 27%) !important;
+}
+:root[vesper-live] #browser {
+  background:rgb(8 14 16 / 27%) !important;
+}
+:root[vesper-live][vesper-home] #tabbrowser-tabpanels {
+  background:rgb(216 232 234 / 7%) !important;
+}
+:root[vesper] .tabbrowser-tab :is(.tab-text,.tab-label,.tab-label-container,.tab-content) { color:inherit !important; }
+:root[vesper] #TabsToolbar .tabbrowser-tab:is([selected],[visuallyselected]) .tab-text {
+  color:var(--vs-ink) !important;
+}
+
+:root[vesper="slate"] { --vs-glass:#1d2730; --vs-base:#23323d; --vs-popup:#222e38; --vs-accent:#accee6; }
+:root[vesper="forest"] { --vs-glass:#17241f; --vs-base:#21332b; --vs-popup:#1d2b24; --vs-accent:#a5d7b6; }
+:root[vesper="ember"] { --vs-glass:#302521; --vs-base:#3d302a; --vs-popup:#332925; --vs-accent:#efbe9e; }
+
+:root[vesper] :is(panel,menupopup,#PanelUI-menu-button,#nav-bar,#TabsToolbar,#urlbar) {
+  --panel-background-color:var(--vs-popup) !important;
+  --panel-border-color:var(--vs-line) !important;
+  --panel-color:var(--vs-ink) !important;
+  --panel-text-color:var(--vs-ink) !important;
+  --panel-border-radius:14px !important;
+  --button-background-color-hover:var(--vs-hover) !important;
+  --button-background-color-active:var(--vs-pressed) !important;
+  --button-background-color-selected:var(--vs-select) !important;
+  --button-text-color:var(--vs-ink) !important;
+  --button-text-color-hover:var(--vs-ink) !important;
+  --button-text-color-active:var(--vs-ink) !important;
+  --text-color:var(--vs-ink) !important;
+  --text-color-deemphasized:var(--vs-muted) !important;
+  --color-accent-primary:var(--vs-accent) !important;
+}
+:root[vesper] :is(panel,menupopup) {color-scheme:dark !important; color:var(--vs-ink) !important;}
+:root[vesper=paper] :is(panel,menupopup) {color-scheme:light !important}
+:root[vesper] :is(#appMenu-popup,#unified-extensions-panel,#widget-overflow) {
+  font: 12.5px var(--vs-font) !important;
+}
+:root[vesper] #appMenu-popup .subviewbutton { border-radius:8px !important; }
+:root[vesper] #appMenu-popup .subviewbutton:not([disabled]):hover { background:var(--vs-hover) !important; }
+:root[vesper] #appMenu-mainView .panel-subview-body {padding: 7px !important;}
+:root[vesper] #TabsToolbar .tabbrowser-tab .tab-label { color:var(--vs-muted) !important; }
+:root[vesper] #TabsToolbar .tabbrowser-tab:is([visuallyselected],:hover) .tab-label { color:var(--vs-ink) !important; }
+:root[vesper] #TabsToolbar .tabbrowser-tab[visuallyselected] .tab-label { font-weight:550 !important; }
+
+:root[vesper] #vesper-volume[muted] {list-style-image:url("muted.svg")}
+:root[vesper] #nav-bar #vesper-volume[adjusted] {color:var(--vs-accent) !important;}
+#vesper-sound-panel {--panel-padding:0; --arrowpanel-padding:0;}
+#vesper-sound-panel::part(content) {padding:0 !important;}
+#vesper-sound {
+  display:flex;flex-direction:column;gap:12px;width:272px;padding:17px 19px 16px;
+  font:450 13px var(--vs-font);color:var(--vs-ink);box-sizing:border-box;
+}
+#vesper-sound .sound-title,#vesper-sound .sound-controls {display:flex;align-items:center;gap:10px;}
+#vesper-sound-title {font-weight:600;letter-spacing:-.02em;font-size:14px;}
+#vesper-sound-value {margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--vs-accent);}
+#vesper-sound button {
+  appearance:none;border:0;background:transparent;color:inherit;margin:0;
+  display:grid;place-items:center;cursor:pointer;padding:7px;border-radius:8px;
+  font:inherit;font-size:12px;
+}
+#vesper-sound button:hover:enabled {background-color:var(--vs-hover);}
+#vesper-sound button:disabled {opacity:.46;cursor:default}
+#vesper-sound :is(button,input):focus-visible {outline:2px solid var(--vs-accent);outline-offset:1px;}
+#vesper-sound #vesper-sound-mute {margin-inline-start:-6px;}
+#vesper-sound-mute span {width:17px;height:17px;background-color:currentColor;mask:url("speaker.svg") center/contain no-repeat;}
+#vesper-sound-mute[aria-pressed=true] span {mask-image:url("muted.svg");}
+#vesper-sound #vesper-sound-reset {margin-inline-end:-6px;color:var(--vs-accent);font-weight:520;}
+#vesper-sound #vesper-sound-reset:disabled {color:var(--vs-muted);opacity:.8;}
+#vesper-sound-tip {font-size:11.5px;color:var(--vs-muted);}
+#vesper-sound-range {flex:1;min-width:0;appearance:none;background:transparent;accent-color:var(--vs-accent);height:24px;cursor:pointer;margin:0}
+#vesper-sound-range::-moz-range-track {height:5px;border-radius:6px;background:var(--vs-pressed)}
+#vesper-sound-range::-moz-range-progress {height:5px;border-radius:6px;background:var(--vs-accent)}
+#vesper-sound-range::-moz-range-thumb {background:var(--vs-ink);width:13px;height:13px;box-shadow:0 2px 6px #0002;border:none;border-radius:50%;}
+:root[vesper-motion] #vesper-sound-range::-moz-range-thumb {transition:transform 165ms var(--vs-ease)}
+#vesper-sound-range:is(:hover,:active)::-moz-range-thumb {transform:scale(1.16)}
+/* Gecko fades the entire popup window. [panelopen] is only set AFTER
+ * that animation. Restarting at opacity 0 here caused a one-frame blink. */
+:root[vesper]:not([vesper-motion]) :is(#vesper-sound-panel,#unified-extensions-panel,#appMenu-popup) {
+  transition:none !important;
+}
+:root[vesper] #nav-bar #vesper-volume[open] {color:var(--vs-accent) !important;}
+:root[vesper] #nav-bar #vesper-volume[open] .toolbarbutton-icon {
+  background-color:color-mix(in srgb,var(--vs-accent) 13%,transparent) !important;
+}
+@media (forced-colors:active) {#vesper-sound-range {appearance:auto;} #vesper-sound-mute span {forced-color-adjust:none;}}
+
+:root[vesper] :is(#appMenu-nova-switch-device-promo,#appMenu-switch-device-promo,
+ #appMenu_feedbackPage,#feedbackPage,#appMenu-help-referrals,#appMenu-fxa-status2,#appMenu-fxa-separator,
+ #appMenu-help-button-referrals,#appMenu-menu-share,#menu_FirefoxView,#menu_customizeSidebar,#menu_showAllTabsSidebar){display:none!important}
+:root[vesper][privatebrowsingmode] .private-browsing-indicator-button {
+  list-style-image:url("chrome://browser/skin/privatebrowsing/pbm-logo.svg") !important;
+}
+:root[vesper][privatebrowsingmode] #TabsToolbar {--tab-selected-bgcolor:rgb(147 215 198 / 18%) !important;}
+:root[vesper][privatebrowsingmode] #urlbar {--focus-outline-color:var(--vs-accent) !important;}
+
+/* Native popover and local search modes. The border expands over the
+   browser content so no tab, button or page shifts position. */
+:root[vesper] #urlbar {
+  --urlbar-input-growth-open-block:3px !important;
+  --urlbar-input-growth-open-inline:3px !important;
+  --urlbar-input-container-outline-open:1px solid var(--vs-line) !important;
+  --urlbar-input-container-outline-open-focused:1px solid transparent !important;
+  --urlbar-background-border-focused:1px solid var(--vs-line) !important;
+}
+:root[vesper] #urlbar[open] .urlbar-input-container {outline:none!important;}
+:root[vesper] #urlbar[open] #urlbar-input {font-size:14px !important;}
+:root[vesper] #urlbar[open] .urlbarView {
+  --urlbarview-background-color-selected:var(--vs-pressed) !important;
+  --urlbarview-background-color-hover:var(--vs-hover) !important;
+  --urlbarview-text-color-selected:var(--vs-ink) !important;
+  --urlbarview-text-color-hover:var(--vs-ink) !important;
+  --urlbarview-row-border-radius:11px !important;
+  --urlbarview-row-min-height:38px !important;
+  --urlbarview-text-color:var(--vs-ink) !important;
+  --urlbarview-url-color:var(--vs-muted) !important;
+  --urlbarview-action-color:var(--vs-muted) !important;
+  padding-top:0 !important;
+}
+:root[vesper] #urlbar .urlbarView .urlbarView-row-inner {background-color:transparent !important;}
+:root[vesper] #urlbar .urlbarView .urlbarView-row[selected] {
+  background-color:var(--vs-pressed) !important;color:var(--vs-ink) !important;
+}
+:root[vesper] #urlbar .urlbarView :is(.urlbarView-url,.urlbarView-action) {color:var(--vs-muted) !important;}
+:root[vesper] #urlbar .urlbarView :is(.urlbarView-row-body,.urlbarView-title) {color:var(--vs-ink) !important;}
+:root[vesper] #urlbar .vesper-scopes {padding:5px 5px 9px;}
+:root[vesper] #urlbar:not([noresults]) .vesper-scopes {border-bottom:1px solid var(--vs-line);margin-bottom:5px;}
+:root[vesper-motion] #urlbar .vesper-scopes button {transition:background .16s, color .16s, transform .2s;}
+:root[vesper] #urlbar .urlbar-go-button {
+  background-color:var(--vs-ink) !important; color:var(--vs-over) !important;fill:currentColor !important;
+  border-radius:50% !important;width:26px !important;height:26px !important;padding:6px !important;
+  margin-right:3px;
+}
+:root[vesper-motion] #urlbar[open] .urlbar-go-button {animation:vs-arrow .22s var(--vs-ease) both;}
+@keyframes vs-arrow {from {transform:scale(.78);opacity:0;}}
+
+/* Extensions use Gecko's real action buttons, including site access notices. */
+:root[vesper] #unified-extensions-panel {
+  --uei-icon-size: 22px;
+  --uei-button-bgcolor: transparent;
+  --uei-button-hover-bgcolor: var(--vs-hover);
+  --uei-button-active-bgcolor: var(--vs-pressed);
+  --uei-button-color: var(--vs-muted);
+  --uei-button-hover-color: var(--vs-ink);
+  --uei-button-active-color: var(--vs-ink);
+  --uei-button-attention-dot-color: var(--vs-accent);
+}
+:root[vesper] #unified-extensions-view {
+  width: min(350px,92vw) !important;
+  min-width: 0 !important;
+  color:var(--vs-ink) !important;
+  font:450 12.5px var(--vs-font) !important;
+}
+#unified-extensions-view .vesper-ext-heading {
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px 9px 19px;
+  gap:20px;
+}
+#unified-extensions-view .vesper-ext-heading h1 {
+  font:600 15px/1.35 var(--vs-font) !important;
+  letter-spacing:-.025em;
+  margin:0;
+}
+:root[vesper] #unified-extensions-view .subviewbutton {
+  color:var(--vs-ink);
+  font:inherit;
+  border-radius:9px !important;
+}
+:root[vesper] #unified-extensions-view :is(#vesper-extension-add,.vesper-ext-unpin,.unified-extensions-item-menu-button) .toolbarbutton-icon {
+  -moz-context-properties: fill, stroke;
+  fill:currentColor !important;
+  stroke:currentColor;
+}
+:root[vesper] #unified-extensions-view .subviewbutton:not([disabled]):hover {
+  background-color:var(--vs-hover) !important;
+}
+:root[vesper] #unified-extensions-view #vesper-extension-add {
+  margin:0 !important;
+  padding:7px 11px !important;
+  list-style-image:url("chrome://global/skin/icons/plus.svg");
+  font:550 12px var(--vs-font);
+  color:var(--vs-accent) !important;
+  background-color:color-mix(in srgb,var(--vs-accent) 10%,transparent) !important;
+}
+:root[vesper] #unified-extensions-view #vesper-extension-add:hover {
+  background-color:color-mix(in srgb,var(--vs-accent) 19%,transparent) !important;
+}
+#vesper-extension-add .toolbarbutton-icon {width:13px !important; height:13px !important;margin-inline-end:5px !important;}
+:root[vesper] #unified-extensions-view .panel-subview-body {padding:2px 8px 6px !important;}
+#unified-extensions-view #unified-extensions-messages-container:empty {display:none;}
+#unified-extensions-view .vesper-ext-row,
+#unified-extensions-view .unified-extensions-item-row-wrapper {
+  padding:0;
+  margin:1px 0;
+  align-items:center;
+  gap:3px;
+  color:var(--vs-ink);
+}
+#unified-extensions-view .vesper-ext-row .vesper-ext-run,
+#unified-extensions-view .unified-extensions-item-action-button.subviewbutton {
+  flex:1;
+  min-width:0;
+  min-height:46px;
+  justify-content:flex-start;
+  padding:9px 11px !important;
+  margin:0 !important;
+}
+#unified-extensions-view .vesper-ext-run {list-style-image:url("chrome://mozapps/skin/extensions/extension.svg");}
+#unified-extensions-view .unified-extensions-item {margin-inline:0 !important;}
+#unified-extensions-view .vesper-ext-run .toolbarbutton-icon {
+  width:22px !important;height:22px !important;margin-inline-end:12px !important;
+}
+#unified-extensions-view .vesper-ext-run .toolbarbutton-text,
+#unified-extensions-view .unified-extensions-item-name {
+  font-weight:520 !important; text-align:start;
+}
+#unified-extensions-view .unified-extensions-item-message {
+  color:var(--vs-muted) !important;
+  font-size:11.5px;
+  text-wrap:balance;
+  margin-block-start:2px;
+}
+#unified-extensions-view .vesper-ext-row .vesper-ext-unpin,
+#unified-extensions-view .unified-extensions-item-menu-button.subviewbutton {
+  flex:0 0 auto;
+  width:32px;
+  height:32px;
+  min-height:0;
+  padding:0 !important;
+  justify-content:center;
+  margin:0 4px 0 0 !important;
+  color:var(--vs-muted) !important;
+  list-style-image:url("chrome://global/skin/icons/more.svg") !important;
+}
+#unified-extensions-view .vesper-ext-row .vesper-ext-unpin {
+  list-style-image:url("chrome://browser/skin/pin.svg") !important;
+  color:var(--vs-accent) !important;
+}
+#unified-extensions-view :is(.vesper-ext-unpin,.unified-extensions-item-menu-button) .toolbarbutton-icon {
+  width:16px !important;height:16px !important;
+  padding:0 !important;margin:0 !important;
+  background-color:transparent !important;color:inherit !important;
+}
+#unified-extensions-view .vesper-ext-unpin .toolbarbutton-text {display:none;}
+:root[vesper] #unified-extensions-view > toolbarseparator {
+  margin:0 15px !important;border-color:var(--vs-line) !important;
+}
+:root[vesper] #unified-extensions-view #unified-extensions-manage-extensions {
+  padding:10px 11px !important;
+  margin:7px 8px 8px !important;
+  list-style-image:url("chrome://global/skin/icons/settings.svg");
+  justify-content:flex-start;
+}
+#unified-extensions-manage-extensions .toolbarbutton-icon {
+  display:flex !important;color:var(--vs-muted);margin-inline-end:10px !important;
+}
+#unified-extensions-view #unified-extensions-manage-extensions::after {
+  content:"";width:6px;height:6px;margin-inline: auto 4px;
+  border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.65;
+}
+#unified-extensions-view #unified-extensions-empty-state {
+  align-items:center;
+  gap:5px;
+  text-align:center;
+  padding:14px 14px 17px;
+}
+#unified-extensions-view #unified-extensions-empty-state > h2 {
+  font:560 13.5px/1.35 var(--vs-font);
+  letter-spacing:-.015em;
+  margin:0;padding:0;
+}
+#unified-extensions-view #unified-extensions-empty-state > description {
+  font:430 12px/1.5 var(--vs-font);
+  color:var(--vs-muted);margin:0;padding:0;
+  max-width:32ch;text-wrap:balance;
+}
+.vesper-ext-illustration {
+  display:flex;align-items:center;justify-content:center;
+  height:56px;margin-block:0 9px;
+}
+.vesper-ext-illustration span {
+  width:33px;height:33px;box-sizing:border-box;
+  background:var(--vs-hover);border:1px solid var(--vs-line);border-radius:11px;
+  transform:rotate(-17deg) translateY(3px);
+}
+.vesper-ext-illustration span:nth-child(2) {
+  width:48px;height:48px;margin:0 -10px;z-index:1;transform:none;
+  background:color-mix(in srgb,var(--vs-popup) 88%,var(--vs-accent)) url("extension.svg") center/24px 24px no-repeat;
+  -moz-context-properties:stroke;
+  stroke:var(--vs-accent);
+  border-color:color-mix(in srgb,var(--vs-accent) 30%,transparent);
+  border-radius:15px;box-shadow:0 3px 8px #0001;
+}
+.vesper-ext-illustration span:last-child {transform:rotate(17deg) translateY(3px);}
+:root[vesper-motion] #unified-extensions-view .subviewbutton {
+  transition:background-color .13s, color .13s;
+}
+
+/* Measure the real tab list in the menu's off-screen panel stack, too.
+ * Keep Gecko's maximum height and scrolling when there are many tabs. */
+:root[vesper] #appMenu-multiView {
+  & #allTabsMenu-allTabsView,
+  & > .panel-viewcontainer:has(> .panel-viewstack > #allTabsMenu-allTabsView),
+  & .panel-viewstack:has(> #allTabsMenu-allTabsView) {
+    min-height:0 !important;
+  }
+}
+:root[vesper] #appMenu-popup #allTabsMenu-allTabsView .all-tabs-item[visuallyselected] {
+  background-color:var(--vs-hover);
+  border-radius:8px;
+}
+:root[vesper] #appMenu-popup #allTabsMenu-allTabsView .all-tabs-button {font:inherit;}
+:root[vesper]:not([vesper-motion]) #appMenu-multiView {
+  --panelui-subview-transition-duration: 1ms;
+}
+
+/* The native danger and private-mode subviews remain intact. */
+:root[vesper] #downloadsPanel {
+  font:460 12.5px var(--vs-font);
+  --download-progress-fill-color:var(--vs-accent);
+  --panel-subview-body-padding:6px;
+}
+:root[vesper] #downloadsPanel-mainView {
+  padding:0 !important;
+  min-width:0 !important;
+  & .vs-downloads-heading {
+    margin:0 9px;
+    padding:13px 7px 11px;
+    font:620 14px var(--vs-font);
+    border-bottom:1px solid var(--vs-line);
+  }
+  & .vs-downloads-heading label {margin:0;}
+  & .vs-downloads-tray {
+    list-style-image:url("tray.svg");
+    fill:var(--vs-accent);-moz-context-properties:fill;
+    width:19px;height:19px;
+  }
+  & #downloadsListBox {margin:0;padding:4px 7px 0;background:none;border:0;outline:0;width:384px !important;}
+  & #emptyDownloads {color:var(--vs-muted);font-weight:450;margin:25px 16px 21px;padding:0;text-align:center;}
+  & .download {
+    border-radius:11px !important;
+    margin:2px 0;
+    padding:7px 9px;
+    border:1px solid transparent;
+  }
+  & .download:is(:hover,[selected=true]) {background:var(--vs-hover) !important;color:var(--vs-ink) !important;}
+  & .downloadTarget {font:555 13px/1.4 var(--vs-font);}
+  & .downloadDetails {font:430 11.5px/1.4 var(--vs-font);color:var(--vs-muted);opacity:1;}
+  & .downloadProgress {accent-color:var(--vs-accent);height:4px;overflow:clip;border-radius:99px;}
+  & #downloadsFooter {border:0;margin:1px 8px 7px;}
+  & #downloadsHistory {
+    appearance:none;background:none;color:var(--vs-accent);
+    min-height:34px;padding:5px 10px;font:535 12.5px var(--vs-font);
+    border:0;border-radius:9px;align-items:center;
+  }
+  & #downloadsHistory:hover {background:var(--vs-hover);}
+  & #downloadsHistory::after {content:"";width:6px;height:6px;border-block-start:1.5px solid;border-inline-end:1.5px solid;
+    transform:rotate(45deg);margin-inline:auto 4px;}
+}
+:root[vesper-motion] #downloadsPanel-mainView .vs-downloads-tray {animation:vs-download-enter .36s var(--vs-ease);}
+@keyframes vs-download-enter {from{opacity:0;transform:translateY(-5px)}}
