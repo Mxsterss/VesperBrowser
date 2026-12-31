@@ -122,7 +122,7 @@ private struct TabTile: View {
                 Color.clear.aspectRatio(1.13, contentMode: .fit)
                     .overlay {
                         if tab.isHome {
-                            Backdrop(theme: browser.theme, shade: browser.library.shade)
+                            Backdrop(theme: browser.theme, shade: browser.library.shade, preview: true)
                                 .overlay { Mark(size: 30).shadow(radius: 3) }
                         } else if let preview = tab.preview {
                             GeometryReader { geo in

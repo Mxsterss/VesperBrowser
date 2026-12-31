@@ -46,7 +46,7 @@ struct BrowserView: View {
                     }
                 }
             }
-            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .ignoresSafeArea(browser.addressOpen ? .keyboard : [], edges: .bottom)
             .allowsHitTesting(!browser.addressOpen)
             .accessibilityHidden(browser.addressOpen)
 
@@ -161,17 +161,26 @@ private struct BrowserControls: View {
                     .padding(.bottom, height == .compact ? 4 : 10)
             } else if height == .compact {
                 HStack(spacing: 4) {
-                    navigation
+                    back
+                    forward
                     address
-                    actions
+                    newTab
+                    tabCount
+                    menu
                 }
                 .padding(.horizontal, 8).padding(.vertical, 5)
             } else {
                 address.padding(.top, 8).padding(.horizontal, 13)
                 HStack(spacing: 0) {
-                    navigation
-                    Spacer()
-                    actions
+                    back
+                    Spacer(minLength: 0)
+                    forward
+                    Spacer(minLength: 0)
+                    newTab
+                    Spacer(minLength: 0)
+                    tabCount
+                    Spacer(minLength: 0)
+                    menu
                 }
                 .padding(.horizontal, 16).frame(maxWidth: 510)
                 .padding(.vertical, 3)
@@ -191,9 +200,7 @@ private struct BrowserControls: View {
             SymbolButton("book", "Bookmarks and history") { browser.present(.library) }
                 .accessibilityIdentifier("open-library")
             Spacer()
-            SymbolButton("plus", "New tab") { browser.newTab() }
-                .contextMenu { newTabMenu }
-                .accessibilityIdentifier("new-tab")
+            newTab
             Spacer()
             tabCount
             Spacer()
@@ -201,29 +208,21 @@ private struct BrowserControls: View {
         }
     }
 
-    private var navigation: some View {
-        HStack(spacing: 0) {
-            SymbolButton("chevron.backward", "Back", action: tab.goBack)
-                .accessibilityIdentifier("previous")
-            if height != .compact { Spacer() }
-            SymbolButton("chevron.forward", "Forward") { tab.webView?.goForward() }
-                .disabled(!tab.canGoForward)
-                .accessibilityIdentifier("next")
-        }
-        .frame(maxWidth: height == .compact ? 88 : nil)
+    private var back: some View {
+        SymbolButton("chevron.backward", "Back", action: tab.goBack)
+            .accessibilityIdentifier("previous")
     }
 
-    private var actions: some View {
-        HStack(spacing: 0) {
-            SymbolButton("plus", "New tab") { browser.newTab() }
-                .contextMenu { newTabMenu }
-                .accessibilityIdentifier("new-tab")
-            if height != .compact { Spacer() }
-            tabCount
-            if height != .compact { Spacer() }
-            menu
-        }
-        .frame(maxWidth: height == .compact ? 132 : nil)
+    private var forward: some View {
+        SymbolButton("chevron.forward", "Forward") { tab.webView?.goForward() }
+            .disabled(!tab.canGoForward)
+            .accessibilityIdentifier("next")
+    }
+
+    private var newTab: some View {
+        SymbolButton("plus", "New tab") { browser.newTab() }
+            .contextMenu { newTabMenu }
+            .accessibilityIdentifier("new-tab")
     }
 
     private var address: some View {
@@ -278,6 +277,7 @@ private struct BrowserControls: View {
                 Text(browser.tabs.count > 99 ? "99+" : String(browser.tabs.count))
                     .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit()
                     .contentTransition(.numericText()).minimumScaleFactor(0.7).frame(width: 18)
+                    .animation(still ? nil : .vesper, value: browser.tabs.count)
             }
             .frame(width: 44, height: 44).contentShape(Rectangle())
         }
@@ -376,12 +376,14 @@ private struct FindBar: View {
         HStack(spacing: 3) {
             TextField("Find on page", text: $term)
                 .autocorrectionDisabled().textInputAutocapitalization(.never).focused($focus)
+                .accessibilityIdentifier("find-input")
                 .onSubmit { find(back: false) }
                 .onChange(of: term) { missing = false }
             if missing { Text("No match").font(.caption).foregroundStyle(.secondary) }
             SymbolButton("chevron.up", "Previous match") { find(back: true) }
             SymbolButton("chevron.down", "Next match") { find(back: false) }
             SymbolButton("xmark", "Done") { browser.finding = false }
+                .accessibilityIdentifier("find-done")
         }
         .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 6)
         .background(.regularMaterial)

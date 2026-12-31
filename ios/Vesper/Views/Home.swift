@@ -223,6 +223,7 @@ struct AddressView: View {
                     Image(systemName: browser.isPrivate ? "lock.fill" : "magnifyingglass").font(.callout)
                         .foregroundStyle(.secondary)
                     AddressInput(text: $state.searchDraft, hint: "Search or enter address", submit: submit)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, minHeight: 34)
                     if !draft.isEmpty {
                         Button(action: submit) {
@@ -235,7 +236,7 @@ struct AddressView: View {
                         .accessibilityLabel("Go").accessibilityIdentifier("address-go")
                     }
                 }
-                .padding(.leading, 15).padding(.trailing, 6).frame(minHeight: 54)
+                .padding(.leading, 15).padding(.trailing, 6).padding(.vertical, 5).frame(minHeight: 54)
                 .frost(RoundedRectangle(cornerRadius: 20), strong: true)
                 .matchedGeometryEffect(id: "field", in: field)
                 SymbolButton("xmark", "Cancel", font: .body.weight(.medium), action: browser.cancelSearch)

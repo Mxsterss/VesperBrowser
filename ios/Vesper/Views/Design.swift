@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 
 extension Theme {
@@ -62,21 +63,62 @@ struct Mark: View {
     }
 }
 
+// The photographs are shared, loose JPEG resources, outside Assets.car. Resolve
+// the extension explicitly. Decode off the UI thread and share small versions
+// between all the tab cards instead of retaining a full-size bitmap per card.
+private actor Landscapes {
+    static let shared = Landscapes()
+    private let cache = NSCache<NSString, CGImage>()
+
+    private init() { cache.totalCostLimit = 28 * 1024 * 1024 }
+
+    func image(_ name: String, preview: Bool) -> CGImage? {
+        let pixels = preview ? 560 : 2560
+        let key = "\(name)-\(pixels)" as NSString
+        if let result = cache.object(forKey: key) { return result }
+        guard let file = Bundle.main.url(forResource: name, withExtension: "jpg"),
+              let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixels,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        cache.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
+        return image
+    }
+}
+
 struct Backdrop: View {
     let theme: Theme
     var shade = 0.30
+    var preview = false
+    @State private var bitmap: CGImage?
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
                 theme.surface
-                if let name = theme.landscape {
-                    Image(name).resizable().scaledToFill()
+                if theme.landscape != nil, let bitmap {
+                    Image(decorative: bitmap, scale: 1).resizable().scaledToFill()
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                         .overlay(.black.opacity(shade))
+                        .overlay(alignment: .top) {
+                            if !preview {
+                                LinearGradient(colors: [.black.opacity(0.33), .clear],
+                                               startPoint: .top, endPoint: .bottom)
+                                    .frame(height: min(185, proxy.size.height * 0.26))
+                            }
+                        }
                 }
             }
+        }
+        .task(id: theme) {
+            guard let name = theme.landscape else { bitmap = nil; return }
+            let result = await Landscapes.shared.image(name, preview: preview)
+            if !Task.isCancelled { bitmap = result }
         }
         .accessibilityHidden(true)
         .allowsHitTesting(false)
@@ -93,19 +135,21 @@ private struct Frosted<S: InsettableShape>: ViewModifier {
         let color = scheme == .dark ? Color(rgb: 0x171d1e) : Color(rgb: 0xfafaf8)
         return content
             .background {
-                if opaque {
-                    shape.fill(color)
-                } else if #available(iOS 26, *) {
-                    shape.fill(.clear)
-                        .glassEffect(.regular.tint(color.opacity(strong ? 0.56 : 0.25)), in: shape)
-                } else {
-                    shape.fill(.regularMaterial)
-                        .overlay { shape.fill(color.opacity(strong ? 0.56 : 0.18)) }
-                        .overlay { shape.strokeBorder(.primary.opacity(0.12), lineWidth: 0.7) }
+                Group {
+                    if opaque {
+                        shape.fill(color)
+                    } else if #available(iOS 26, *) {
+                        shape.fill(.clear)
+                            .glassEffect(.regular.tint(color.opacity(strong ? 0.56 : 0.25)), in: shape)
+                    } else {
+                        shape.fill(.regularMaterial)
+                            .overlay { shape.fill(color.opacity(strong ? 0.56 : 0.18)) }
+                            .overlay { shape.strokeBorder(.primary.opacity(0.12), lineWidth: 0.7) }
+                    }
                 }
+                .shadow(color: .black.opacity(scheme == .dark ? 0.14 : 0.06), radius: 11, y: 4)
             }
             .contentShape(shape)
-            .shadow(color: .black.opacity(scheme == .dark ? 0.14 : 0.06), radius: 11, y: 4)
     }
 }
 

@@ -25,7 +25,7 @@ identity = {
     "CFBundleIdentifier": "app.vesper.browser.ios",
     "CFBundleExecutable": "Vesper",
     "CFBundleShortVersionString": "0.1.0",
-    "CFBundleVersion": "1",
+    "CFBundleVersion": "2",
     "UIFileSharingEnabled": True,
     "LSSupportsOpeningDocumentsInPlace": True,
 }

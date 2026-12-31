@@ -118,7 +118,7 @@ struct SettingsView: View {
                         } label: {
                             VStack(spacing: 9) {
                                 ZStack {
-                                    Backdrop(theme: item, shade: browser.library.shade)
+                                    Backdrop(theme: item, shade: browser.library.shade, preview: true)
                                     VStack(spacing: 6) {
                                         Capsule().fill(.white.opacity(0.8)).frame(width: 66, height: 11)
                                             .overlay { Capsule().fill(.black.opacity(0.2)).frame(width: 32, height: 2) }

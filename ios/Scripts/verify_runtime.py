@@ -34,4 +34,6 @@ assert library["didWelcome"]
 if phone:
     assert any("127.0.0.1" in link["url"] for link in library["history"])
     assert any(link["title"] == "Test site" for link in library["shortcuts"])
+else:
+    assert library["resume"] is False and not library["session"]
 print("PASS", sys.argv[2], "recorded", len(events), "safe events in", len(segments), "segments, private session excluded")
