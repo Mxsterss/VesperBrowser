@@ -12,7 +12,7 @@
 - [x] Preview themes in Appearance. Respect reduced motion and pause the Home clock in hidden tabs.
 - [x] Keep the original signed feed intact and move new builds to a separate manual update channel.
 - [x] Verify the offline upgrade from the original 0.6.0 installer, including rollback, replay protection and data preservation.
-- [ ] Publish the tagged release and test manual update checks against the public commit.
+- [x] Publish the tagged release and test manual update checks against the public commit.
 
 ### Updating your PC
 
