@@ -6,7 +6,7 @@ export class VesperHomeChild extends JSWindowActorChild {
   mode="search";
   async handleEvent({type}) {
     if (type==="pagehide") {
-      this.stopClock();
+      this.pause();
       return;
     }
     if (!this.doc) {
@@ -19,9 +19,9 @@ export class VesperHomeChild extends JSWindowActorChild {
       await this.refresh();
     }
   }
-  didDestroy() { this.stopClock(); this.doc=null; }
+  didDestroy() { this.pause(); this.doc=null; }
   async receiveMessage({name,data}) {
-    if (name==="Refresh") this.refresh();
+    if (name==="Refresh" && this.doc && !this.doc.hidden) this.refresh();
     if (name!=="WhatChanged" || this.doc?.body?.dataset.ready!=="home" ||
         this.doc.visibilityState!=="visible") return false;
     const panel=this.$("changes");
@@ -71,9 +71,14 @@ export class VesperHomeChild extends JSWindowActorChild {
     if (this.timer && this.doc) this.doc.defaultView?.clearTimeout(this.timer);
     this.timer=0;
   }
+  pause() {
+    this.stopClock();
+    this.seq=(this.seq||0)+1;
+    if (this.doc && this.list) this.closeResults();
+  }
   tick() {
     this.stopClock();
-    if (!this.doc || this.$("clock").hidden) return;
+    if (!this.doc || this.doc.hidden || this.$("clock").hidden) return;
     const d=new Date();
     const clock=this.$("clock");
     clock.firstElementChild.textContent=d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -92,16 +97,32 @@ export class VesperHomeChild extends JSWindowActorChild {
     this.tick();
     this.engine=state.engine;
     this.placeholder();
+    const previous=this.state?.items;
     this.state=state;
     const signature=JSON.stringify(state.items);
     if (signature!==this.signature) {
       this.signature=signature;
-      this.renderShortcuts(state.items);
+      this.renderShortcuts(state.items,previous);
     }
     this.doc.body.dataset.ready="home";
   }
-  renderShortcuts(items) {
+  renderShortcuts(items,previous) {
     const sites=this.$("sites");
+    // Animate the changed positions, not another introduction for every
+    // bookmark. Wait for storage to accept the order before displaying it.
+    const move=previous && !sites.hidden && !this.doc.hidden && !this.state.reduce &&
+      !this.doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const before=new Map();
+    const focus=this.doc.activeElement;
+    let refocus=null;
+    if (previous) {
+      for (const [i,el] of [...sites.children].entries()) {
+        const key=previous[i]?.url??"";
+        if (el===focus) refocus=key;
+        if (move) before.set(key,[el.offsetLeft,el.offsetTop]);
+      }
+    }
+    sites.toggleAttribute("data-drawn",!!previous);
     sites.replaceChildren();
     for (const [index,item] of items.entries()) {
       const el=this.make("button");
@@ -139,7 +160,10 @@ export class VesperHomeChild extends JSWindowActorChild {
         e.preventDefault(); e.dataTransfer.dropEffect="move";el.setAttribute("data-over","");
       });
       el.addEventListener("dragleave",()=>el.removeAttribute("data-over"));
-      el.addEventListener("dragend",()=>{this.drag=null;});
+      el.addEventListener("dragend",()=>{
+        this.drag=null;
+        for(const target of sites.querySelectorAll("[data-over]"))target.removeAttribute("data-over");
+      });
       el.addEventListener("drop",e=>{
         e.preventDefault();el.removeAttribute("data-over");
         if (e.isTrusted && this.drag!=null) this.move(this.drag,index);
@@ -161,15 +185,30 @@ export class VesperHomeChild extends JSWindowActorChild {
       add.addEventListener("click",e=>{if(e.isTrusted)this.edit(-1);});
       sites.append(add);
     }
+    if (!previous) return;
+    for (const [i,el] of [...sites.children].entries()) {
+      const key=items[i]?.url??"";
+      if (refocus===key) el.focus({preventScroll:true});
+      if (!move) continue;
+      const old=before.get(key);
+      const x=old?old[0]-el.offsetLeft:0, y=old?old[1]-el.offsetTop:0;
+      if (old && !x && !y) continue;
+      const start=old ? {translate:x+"px "+y+"px"} : {opacity:0,scale:.82};
+      el.animate([start,{opacity:1,translate:"0px 0px",scale:1}],
+        {duration:310,easing:"cubic-bezier(.16,.88,.25,1)"});
+    }
   }
   async move(from,to) {
-    if (from===to) return;
+    if (from===to || this.moving) return;
+    this.moving=true;
     const items=this.state.items.map(({title,url})=>({title,url}));
     items.splice(to,0,items.splice(from,1)[0]);
-    if (await this.request("Save",items)==="") {
-      await this.refresh();
-      this.$("sites")?.children[to]?.focus();
-    }
+    try {
+      if (await this.request("Save",items)==="" && this.doc) {
+        await this.refresh();
+        if (this.doc && !this.doc.hidden) this.$("sites").children[to]?.focus({preventScroll:true});
+      }
+    } finally { this.moving=false; }
   }
   edit(index) {
     this.editing=index;
@@ -206,7 +245,7 @@ export class VesperHomeChild extends JSWindowActorChild {
     const newTab=event.ctrlKey || event.metaKey || event.button===1;
     this.closeResults();
     if (this.mode==="tabs" && !newTab) {
-      if (!await this.request("SelectTab",value)) this.updateMatches();
+      if (!await this.request("SelectTab",value) && this.doc) this.updateMatches();
       return;
     }
     const result=await this.request("Go",{value,direct,newTab,forceSearch});
@@ -218,12 +257,15 @@ export class VesperHomeChild extends JSWindowActorChild {
   closeResults() {
     this.version++;
     this.list.hidden=true;
+    this.list.replaceChildren();
+    this.list.removeAttribute("aria-busy");
     this.$("notice").hidden=true;
     this.input.setAttribute("aria-expanded","false");
     this.input.removeAttribute("aria-activedescendant");
     this.index=-1;
     this.matches=[];
-    if (this.debounce) this.doc.defaultView.clearTimeout(this.debounce);
+    if (this.debounce) this.doc.defaultView?.clearTimeout(this.debounce);
+    this.debounce=0;
   }
   select(i) {
     this.index=i;
@@ -254,8 +296,12 @@ export class VesperHomeChild extends JSWindowActorChild {
     if (!value && !scoped) return this.closeResults();
     if (this.debounce) this.doc.defaultView.clearTimeout(this.debounce);
     const version=++this.version;
+    const keepRows=!this.list.hidden && this.renderedMode===this.mode &&
+      this.list.children.length>(scoped?0:1);
     const render=items=>{
-      if (!this.doc || this.version!==version || this.doc.activeElement!==this.input) return;
+      if (!this.doc || this.doc.hidden || this.version!==version || this.doc.activeElement!==this.input) return;
+      this.renderedMode=this.mode;
+      this.list.removeAttribute("aria-busy");
       this.list.hidden=scoped && !items.length;
       this.input.setAttribute("aria-expanded",String(!this.list.hidden));
       this.list.replaceChildren();
@@ -270,17 +316,27 @@ export class VesperHomeChild extends JSWindowActorChild {
         if (this.mode==="tabs") detail="Switch to tab";
         row.append(this.icon(item),this.make("strong",item.title),this.make("small",detail));
         row.addEventListener("mousedown",e=>e.preventDefault());
-        row.addEventListener("click",e=>this.open(item.url||value,!!item.url,e));
+        row.addEventListener("click",e=>{
+          if (this.version===version) this.open(item.url||value,!!item.url,e);
+        });
         this.list.append(row);
       }
       this.select(this.matches.length?0:-1);
     };
-    render([]);
+    // Keep the panel height stable between keystrokes while a local Places
+    // query is outstanding. Neither a click nor Enter can select stale data.
+    if (keepRows) {
+      this.list.setAttribute("aria-busy","true");
+      this.matches=[];
+      this.select(-1);
+      if (!scoped) this.list.firstElementChild.querySelector("strong").textContent=value;
+    } else render([]);
     this.debounce=this.doc.defaultView.setTimeout(async()=>{
+      this.debounce=0;
       const list=await this.request("Suggest",{query:value,mode:this.mode});
-      if (!this.doc || version!==this.version || this.doc.activeElement!==this.input) return;
-      if (list?.length && this.index<=0) render(list);
-      else if (scoped && !list?.length) {
+      if (!this.doc || this.doc.hidden || version!==this.version || this.doc.activeElement!==this.input) return;
+      if (this.index<=0) render(list||[]);
+      if (scoped && !list?.length) {
         this.$("notice").textContent=value?"No matching "+(this.mode==="history"?"history entries":this.mode)+".":
           (this.mode==="tabs"?"No other sites open in this window.":this.mode==="history"?"No browsing history yet.":"No bookmarks yet.");
         this.$("notice").hidden=false;
@@ -290,7 +346,12 @@ export class VesperHomeChild extends JSWindowActorChild {
   attach() {
     this.input=this.$("search"); this.list=this.$("results");
     this.doc.addEventListener("visibilitychange",()=>{
-      if (this.doc && !this.doc.hidden) this.refresh();
+      if (!this.doc) return;
+      if (this.doc.hidden) this.pause();
+      else {
+        this.refresh();
+        if (this.doc.activeElement===this.input) this.updateMatches();
+      }
     });
     this.tools=createScopes(this.doc,key=>this.chooseMode(key));
     this.list.before(this.tools.scope);

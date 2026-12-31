@@ -1,6 +1,6 @@
-A lighter Vesper
-Vesper now starts with fewer idle processes. In General, choose when inactive tabs sleep or keep them awake.
-Bookmarks have more breathing room. Turn titles back on in Appearance if you prefer them.
-Downloads now open in a searchable tab. Press Ctrl+J to find a file, pause a transfer or open its folder.
-A second click on the shortcut brings Vesper forward. Ctrl+N still opens a new window.
-Check for new versions in Settings → Updates. Vesper checks only when you ask.
+One window, right where you left off
+Vesper brings your tabs back in one window after a restart. To restore your previous layout, turn on Keep separate windows in General.
+Press Ctrl+Shift+A to find an open tab across windows. Filter by pinned, audio or sleeping tabs, then press Enter to switch.
+The loading line follows navigation inside the address bar. Tab transitions and close buttons respond more consistently during rapid clicks.
+Home keeps your search results steady while you type. Reorder shortcuts by dragging or using Alt and the arrow keys.
+Explore the interactive theme previews in Appearance. Reduce motion follows your Windows setting or your choice in Vesper.

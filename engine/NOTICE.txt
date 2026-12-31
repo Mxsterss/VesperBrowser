@@ -1,4 +1,4 @@
-Vesper 0.6.0
+Vesper 0.7.0
 Windows x64 desktop preview
 
 Vesper is an independent browser based on Mozilla's Gecko and Firefox

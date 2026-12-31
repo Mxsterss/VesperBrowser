@@ -17,6 +17,7 @@
 
 namespace vesper {
 constexpr wchar_t kAppId[] = L"Vesper.Browser.Desktop";
+constexpr wchar_t kNormalWindow[] = L"Vesper.Browser.Desktop.NormalWindow";
 inline std::wstring executable() {
     std::wstring path(32768, L'\0');
     DWORD n = GetModuleFileNameW(nullptr, path.data(), DWORD(path.size()));

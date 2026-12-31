@@ -1,4 +1,4 @@
-; One-time, fully offline patch for a verified per-user Vesper 0.5.1.
+; One-time, fully offline patch for a verified per-user Vesper 0.6.0.
 ; No installer directory, registry cleanup, profile access or uninstaller.
 Target amd64-unicode
 Unicode true
@@ -20,7 +20,7 @@ VIProductVersion "${VER}.0"
 VIAddVersionKey "ProductName" "Vesper"
 VIAddVersionKey "CompanyName" "Vesper contributors"
 VIAddVersionKey "LegalCopyright" "Copyright 2026 Vesper contributors"
-VIAddVersionKey "FileDescription" "Vesper 0.5.1 local update"
+VIAddVersionKey "FileDescription" "Vesper ${VER} local update"
 VIAddVersionKey "FileVersion" "${VER}"
 VIAddVersionKey "ProductVersion" "${VER}"
 BrandingText "Vesper   ${VER}"
@@ -28,7 +28,7 @@ BrandingText "Vesper   ${VER}"
 !define MUI_ICON "${SRC}/assets/vesper.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${SRC}/assets/setup-panel.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Update Vesper to ${VER}"
-!define MUI_WELCOMEPAGE_TEXT "Close Vesper before you continue.$\r$\n$\r$\nThis one-time update works offline with Vesper 0.5.1 for Windows. It verifies your app and replaces changed program files only.$\r$\n$\r$\nYour profiles, extensions and downloads stay in place."
+!define MUI_WELCOMEPAGE_TEXT "Close Vesper before you continue.$\r$\n$\r$\nThis one-time update works offline with Vesper 0.6.0 for Windows. It verifies your app and replaces changed program files only.$\r$\n$\r$\nYour profiles, extensions and downloads stay in place."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "Vesper is up to date"
@@ -68,7 +68,7 @@ Section
   ${ElseIf} $0 == 12
     MessageBox MB_OK|MB_ICONSTOP "The update signature or file list could not be verified. The update stopped." /SD IDOK
   ${Else}
-    MessageBox MB_OK|MB_ICONEXCLAMATION "The existing Vesper 0.5.1 installation could not be verified. The update stopped. Error $0." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "The existing Vesper 0.6.0 installation could not be verified. The update stopped. Error $0." /SD IDOK
   ${EndIf}
   Goto failed
   runerror:

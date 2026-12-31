@@ -182,33 +182,26 @@ def toolkit(data):
          '''    const ddg = refinedConfig.engines.some(engine => engine.identifier == "ddg");
     this.#searchDefault = ddg ? "ddg" : refinedConfig.appDefaultEngineId;
     this.#searchPrivateDefault = ddg ? "ddg" : refinedConfig.appPrivateDefaultEngineId;''')
-    # Windows can hand a second plain desktop activation to the first
-    # process before its original window is even registered. Coalesce it
-    # here as well as in the launcher. Never interfere with explicit URLs,
-    # Ctrl+N, private launches, or startup restoration of multiple windows.
-    edit(data,BASE+'BrowserContentHandler.sys.mjs',
+    # Share one activation gate across Gecko's initial and remote command
+    # handlers, including reentrant launches before a native window exists.
+    path = BASE + 'BrowserContentHandler.sys.mjs'
+    edit(data,path,
          '  handle: function dch_handle(cmdLine) {\n    let urls = [];',
          '''  handle: function dch_handle(cmdLine) {
     let urls = [];
-    if (AppConstants.platform==="win") {
-      const activate=cmdLine.handleFlag("vesper-activate",false);
-      const restart=cmdLine.length===1 && cmdLine.findFlag("os-restarted",false)===0;
-      if (cmdLine.state!==Ci.nsICommandLine.STATE_INITIAL_LAUNCH &&
-          !cmdLine.preventDefault && ((activate && !cmdLine.length) || restart)) {
-        const win=lazy.BrowserWindowTracker.getTopWindow({private:false,allowFromInactiveWorkspace:true});
-        if (win) {
-          if (win.windowState===win.STATE_MINIMIZED) win.restore();
-          win.focus();
-          cmdLine.preventDefault=true;
-          return;
-        }
-        // An empty startup window is still becoming a normal browser.
-        if (Services.wm.getMostRecentWindow("navigator:blank")) {
-          cmdLine.preventDefault=true;
-          return;
-        }
-      }
+    if (AppConstants.platform === "win") {
+      this.vesperGate ??= ChromeUtils.importESModule(
+        "resource:///modules/vesper/Startup.sys.mjs").desktopActivation();
+      if (this.vesperGate.handle(cmdLine,
+          cmdLine.state === Ci.nsICommandLine.STATE_INITIAL_LAUNCH,
+          lazy.BrowserWindowTracker,
+          () => Services.wm.getMostRecentWindow("navigator:blank"))) return;
     }''')
+    edit(data,path,'      openBrowserWindow(cmdLine, lazy.gSystemPrincipal);\n    } else {',
+         '''      const open = () => openBrowserWindow(cmdLine, lazy.gSystemPrincipal);
+      if (this.vesperGate) this.vesperGate.open(open);
+      else open();
+    } else {''')
     # A user who explicitly enables start-at-login needs the same app
     # configuration as the desktop shortcut, never the raw engine defaults.
     edit(data,'modules/launchonlogin/WindowsLaunchOnLogin.sys.mjs',
@@ -240,8 +233,29 @@ def toolkit(data):
         !this.tabContainer.verticalMode && !this.documentGlobal.gReduceMotion) {
       this.tabContainer.vesperRevealTab(t);
     }''')
-    # A rapid second mouse close can suppress the transition while the
-    # neighbouring tabs have their temporary widths locked by the strip.
+    # Native width transitions can leave the pointer over a shrinking gap
+    # during consecutive X/middle clicks. Keep Gecko's size lock, finish
+    # removal synchronously, then animate only the new neighbour's artwork.
+    edit(data,path,"      !animate /* the caller didn't opt in */ ||",
+         """      !animate /* the caller didn't opt in */ ||
+      lockTabSizing ||""")
+    edit(data,path,'''      this._endRemoveTab(aTab);
+      return;
+    }
+
+    // We're animating, so we can cancel the non-animation stopwatch.''',
+         '''      const next = lockTabSizing && animate && !this.documentGlobal.gReduceMotion
+        && !this.tabContainer.overflowing && !isLastTab
+        ? this.tabContainer.visibleTabs.find(t => t.index > aTab.index) : null;
+      this._endRemoveTab(aTab);
+      if (next?.isConnected && !next.closing) {
+        this.tabContainer.vesperSettleTab(next);
+      }
+      return;
+    }
+
+    // We're animating, so we can cancel the non-animation stopwatch.''')
+    # A keyboard close can also occur during a suppressed transition.
     edit(data, path, '      aTab.removeAttribute("fadein");\n    }\n\n    aTab.style.maxWidth',
          '      this.tabContainer.vesperResizeTab(aTab, false);\n    }\n\n    aTab.style.maxWidth')
     path = BASE + 'customizableui/CustomizableUI.sys.mjs'
@@ -265,6 +279,20 @@ def toolkit(data):
     # the deferred state, so explicit Restore previous session is possible.
     edit(data, BASE+'sessionstore/SessionStore.sys.mjs','        if (window.tabs[tIndex].pinned) {',
          '''        if (window.tabs[tIndex].pinned && Services.prefs.getIntPref("browser.startup.page",1) !== 1) {''')
+    # Resolve duplicate saved windows before SessionStore counts and opens
+    # them. Keep explicit "Restore previous session" and late opens native.
+    path = BASE+'sessionstore/SessionStore.sys.mjs'
+    edit(data,path,'            this.#updateSessionStartTime(state);',
+         '''            if (state.windows.length > 1 && AppConstants.platform === "win") {
+              const { startupWindows } = ChromeUtils.importESModule(
+                "resource:///modules/vesper/Startup.sys.mjs");
+              state = startupWindows(state, Services.prefs.getBoolPref(
+                "vesper.keepWindowLayout", false));
+            }
+            this.#updateSessionStartTime(state);''')
+    edit(data,path,'          this.#deferredInitialState = lazy.SessionStartup.state;',
+         '''          this.#deferredInitialState = lazy.SessionStartup.willRestore()
+            ? aInitialState : lazy.SessionStartup.state;''')
     edit(data,BASE+'sessionstore/SessionStartup.sys.mjs','    if (this.#resumingAfterOsRestart) {',
          '''    if ((this.#resumingAfterOsRestart || Services.appinfo.restartedByOS) &&
         Services.prefs.getIntPref("browser.startup.page", 1) === 1) {
@@ -409,10 +437,34 @@ pref("browser.newtabpage.disableNewTabAsAddon", true);
   }
 
   vesperRevealTab(tab) {
-    tab.querySelector(".tab-stack")?.animate([
-      {opacity: .14, transform: "translateY(4px) scale(.972)"},
+    const reveal = tab.querySelector(".tab-stack")?.animate([
+      {opacity: .08, transform: "translateY(7px) scale(.94)"},
+      {opacity: 1, transform: "translateY(-.6px) scale(1.002)", offset: .78},
       {opacity: 1, transform: "none"}
-    ], {duration: 210, easing: "cubic-bezier(.2,.82,.22,1)"});
+    ], {duration: 280, easing: "cubic-bezier(.2,.7,.21,1)"});
+    // On a slow first tab the native refresh tick can predate the work
+    // that created the tab. Do not spend the animation budget on that
+    // work. Keep the two width transitions in sync with the first paint.
+    const tick = window.document.timeline.currentTime;
+    if (reveal && tick != null && window.performance.now() - tick > 45) {
+      const widths = tab.getAnimations().filter(a =>
+        a.transitionProperty === "max-width" || a.transitionProperty === "min-width");
+      const start = window.performance.now() - 12;
+      for (const effect of [reveal, ...widths]) {
+        if (effect.playState === "running") effect.startTime = start;
+      }
+    }
+  }
+
+  vesperSettleTab(tab) {
+    // No motion on the tab box or its close button. The next click lands
+    // at its final location from the first frame, even on a busy machine.
+    for (const layer of tab.querySelectorAll(".tab-label,.tab-icon-stack,.tab-background")) {
+      layer.animate([
+        {translate: "7px 0", opacity: .54},
+        {translate: "0 0", opacity: 1}
+      ], {duration: 148, easing: "cubic-bezier(.15,.83,.21,1)"});
+    }
   }
 
   vesperResizeTab(tab, opening) {
@@ -474,10 +526,12 @@ pref("browser.newtabpage.disableNewTabAsAddon", true);
     edit(data, path, '</head>', '''  <link rel="stylesheet" href="chrome://browser/content/vesper/shell/browser.css"/>
   <link rel="stylesheet" href="chrome://browser/content/vesper/welcome/welcome.css"/>
 </head>''')
-    edit(data,path,'</html:body>', text('app/welcome/dialog.xhtml') + '\n</html:body>')
+    edit(data,path,'</html:body>', text('app/welcome/dialog.xhtml') +
+         text('app/shell/switcher.xhtml') + '\n</html:body>')
     edit(data, path, '  <script src="chrome://browser/content/browser-main.js"></script>',
          '''  <script src="chrome://browser/content/browser-main.js"></script>
   <script src="chrome://browser/content/vesper/shell/window.js"></script>
+  <script src="chrome://browser/content/vesper/shell/switcher.js"></script>
   <script src="chrome://browser/content/vesper/shell/extensions.js"></script>
   <script src="chrome://browser/content/vesper/shell/volume.js"></script>''')
     edit(data,path,'<popupset id="mainPopupSet">',
@@ -498,6 +552,14 @@ pref("browser.newtabpage.disableNewTabAsAddon", true);
     # Keep keyboard/hidden-tab entry points anchored to a visible button.
     edit(data, C+'tabbrowser/browser-allTabsMenu.js',
          '    allTabsButton: "alltabs-button",','    allTabsButton: "PanelUI-menu-button",')
+    edit(data,C+'browser-sets.js','          case "Browser:SearchTabs":',
+         '''          case "Browser:SearchTabs":
+            if (window.VesperSwitcher?.open()) break;''')
+    edit(data,C+'tabbrowser/browser-allTabsMenu.js',
+         '  searchTabs() {\n    gURLBar.search(',
+         '''  searchTabs() {
+    if (window.VesperSwitcher?.open()) return;
+    gURLBar.search(''')
     # On a compact secure address the site controls are near the right
     # edge. Open the panel inward. Do not alter the warning/ETP decisions.
     edit(data,C+'browser-trustPanel.js',

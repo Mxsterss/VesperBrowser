@@ -93,6 +93,15 @@ extern "C" __declspec(dllexport) unsigned VesperIdentify(HWND hwnd) {
     return relaunchIdentity(hwnd) ? 2 : 1;
 }
 
+// Only browser chrome can mark an initialized, ordinary top-level window.
+// The property belongs to the HWND and contains no profile or page data.
+extern "C" __declspec(dllexport) unsigned VesperActivationTarget(HWND hwnd, unsigned ready) {
+    if (!ourWindow(hwnd)) return 0;
+    if (ready) return SetPropW(hwnd,vesper::kNormalWindow,reinterpret_cast<HANDLE>(1)) ? 1u : 0u;
+    RemovePropW(hwnd,vesper::kNormalWindow);
+    return 0;
+}
+
 extern "C" __declspec(dllexport) unsigned VesperDefaults(HWND hwnd) {
     if (!ourWindow(hwnd)) return 0;
     return reinterpret_cast<INT_PTR>(ShellExecuteW(hwnd,L"open",

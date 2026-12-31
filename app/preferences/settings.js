@@ -175,6 +175,7 @@ window.VesperSettings = (() => {
           pref.setBoolPref("browser.sessionstore.resume_session_once",false);
         }
         for (const row of options) row.setAttribute("aria-checked",String(row===item));
+        layout.parentElement.hidden=value!==3;
       });
       item.setAttribute("role","radio");item.setAttribute("aria-checked",String(value===3 ? pref.getIntPref("browser.startup.page")===3:pref.getIntPref("browser.startup.page")!==3));
       item.disabled=pref.prefIsLocked("browser.startup.page");item.dataset.start=value;
@@ -182,7 +183,12 @@ window.VesperSettings = (() => {
     }
     start.setAttribute("role","radiogroup");start.setAttribute("aria-label","When Vesper starts");
     startup(1,"Open the home page","Start fresh without reopening websites, including pinned tabs.");
-    startup(3,"Continue where I left off","Restore your tabs after closing Vesper or restarting your device.");
+    startup(3,"Continue where I left off","Reopen your tabs after closing Vesper or restarting your device.");
+    const layout=group("");
+    layout.parentElement.classList.add("vs-startup-layout");
+    setting(layout,"vesper.keepWindowLayout","Keep separate windows",
+      "By default, Vesper brings your tabs back in one window. Turn this on to restore your previous window layout.");
+    layout.parentElement.hidden=pref.getIntPref("browser.startup.page",1)!==3;
     const performance=group("Memory");
     select(performance,"Sleep inactive tabs","Reload a sleeping page when you return. Vesper keeps pinned tabs, media, calls and edited forms awake.",
       [["0","Never"],["15","After 15 minutes"],["30","After 30 minutes"],["45","After 45 minutes"],["60","After 1 hour"],["120","After 2 hours"]],
@@ -229,9 +235,17 @@ window.VesperSettings = (() => {
       tile.dataset.theme=name;
       tile.setAttribute("aria-pressed",String(selected===name));
       const swatch=h("span","mini");
+      swatch.setAttribute("aria-hidden","true");
       swatch.style.setProperty("--shade",color);
-      swatch.append(h("span","bar"),h("span","canvas"));
-      tile.append(swatch,h("span","vs-label",label));grid.append(tile);
+      const bar=h("span","bar");
+      bar.append(h("span","mini-tab"),h("span","mini-url"));
+      const sites=h("span","mini-sites");
+      for (let i=0;i<5;i++) sites.append(h("span"));
+      swatch.append(bar,h("span","canvas"),sites);
+      const caption=h("span","vs-label",label);
+      const check=h("span","mini-check");
+      check.append(icon("M5.5 12.5 10 17 19 7"));
+      tile.append(swatch,caption,check);grid.append(tile);
     }
     palette.append(grid);
     const glass=group("Glass");
@@ -407,7 +421,7 @@ window.VesperSettings = (() => {
   }
   function guide() {
     const tabs=group("Tabs and shortcuts");
-    row(tabs,"Find an open tab","Choose All tabs in the main menu, or press Ctrl + Shift + A and type part of a title.");
+    row(tabs,"Find an open tab","Press Ctrl + Shift + A or choose All tabs → Search tabs. Filter by site, title, tab group, audio or sleeping tabs. Use the arrow keys and Enter to switch.");
     row(tabs,"Copy the full address","Press Ctrl + L, then Ctrl + C. To always see full addresses, turn off Show only the domain in Appearance.");
     row(tabs,"Edit Home","Use the plus button to add a shortcut. Right-click a shortcut to rename or remove it. Drag to rearrange.");
     row(tabs,"Change the volume","Select a tab and click the speaker in the toolbar. The slider changes audio and video on that tab. Reset restores the site’s levels.");

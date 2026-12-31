@@ -207,7 +207,7 @@ void install(const Paths& p,const Text& work,const Bytes& data,const Manifest& t
     Inventory old{};
     try {
         // Only affected files are staged. The online path supplies full
-        // bytes. The 0.5.1 package derives its two archives locally.
+        // bytes. The one-time patch derives its two archives locally.
         for(size_t i=0;i<Count;++i){
             const Text path=p.live(i);
             const auto& dest=target.files[i];

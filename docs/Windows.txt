@@ -1,25 +1,26 @@
-VESPER 0.6.0    •    WINDOWS x64 PREVIEW
+VESPER 0.7.0    •    WINDOWS x64 PREVIEW
 
-Already using 0.5.1?
+Already using 0.6.0?
 --------------------
 
 Save your work and close all Vesper windows. Extract the Update ZIP,
-then run Vesper-0.6.0-Update-x64.exe once with the same Windows account.
-It is offline. It checks the installed files, applies changes to the app
-and keeps all profiles, passwords, browser history, downloads, settings
-and extensions in place. Nothing needs to be imported or uninstalled.
+then run Vesper-0.7.0-Update-x64.exe once with the same Windows account.
+The offline patch sets up the new update key. It checks the installed
+files and applies changes to the app. It keeps all profiles, passwords,
+browser history, downloads, settings and extensions in place.
+Nothing needs to be imported or uninstalled.
 Open Vesper Browser from Start or your existing shortcut.
 
-If verification fails, confirm that Vesper is the installed 0.5.1
+If verification fails, confirm that Vesper is the installed 0.6.0
 Windows x64 release and every window has closed. Keep the original
 installation and profile intact. Save a backup before attempting repair.
 
 For the first install
 ---------------------
 
-Extract the WebSetup ZIP, then run Vesper-0.6.0-WebSetup-x64.exe.
+Extract the WebSetup ZIP, then run Vesper-0.7.0-WebSetup-x64.exe.
 A fresh install or repair downloads and verifies about 93 MiB of engine
-files from archive.mozilla.org. The full Vesper-0.6.0-Setup-x64.exe
+files from archive.mozilla.org. The full Vesper-0.7.0-Setup-x64.exe
 includes those files. Both install the same browser for Windows 10 and
 11 x64. Search for Vesper Browser in Start. Pin this entry if an older
 shortcut opens a previous browser.
@@ -42,7 +43,12 @@ Make it yours
 -------------
 
 • Open the three-line menu and choose All tabs, or press Ctrl+Shift+A to
-  search by title. Press Ctrl+Shift+T to reopen a closed tab.
+  find a tab by title, site or group. Filter by audio, pinned or sleeping
+  tabs, then use Up, Down and Enter to switch. Ctrl+Shift+T reopens a tab.
+
+• Continue where I left off brings your regular tabs back in one window.
+  In Settings > General, turn on Keep separate windows to bring each
+  window back on its own. Ctrl+N still creates another window.
 
 • The address field shows a site's icon and domain. Click it or press
   Ctrl+L to see the full address. Press Ctrl+C to copy it. To keep full

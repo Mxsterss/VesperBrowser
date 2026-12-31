@@ -141,6 +141,9 @@ class Distribution(unittest.TestCase):
         self.assertEqual(src.count("await request("),3)
         self.assertIn('credentials:"omit"',src)
         self.assertIn('redirect:"error"',src)
+        self.assertIn('const channel="/updates/v2/"',src)
+        self.assertIn('feed+commit+channel+"stable.v1"',src)
+        self.assertIn('feed+commit+channel+"objects/"',src)
         # Page load and subscription must never trigger a check or a download.
         startup=src[src.index("export async function showReceipt"):]
         watch=src[src.index("export function watch"):src.index("export function cancel")]

@@ -135,7 +135,7 @@ def make(app,feed,key,notes,bootstrap=None,previous=None):
             raise ValueError("Refusing to replace a newer feed")
         prior={line.split()[-1]:line.split()[0:4] for line in lines[3:]}
     if bootstrap:
-        if not previous:raise ValueError("The one-time package needs the verified 0.5.1 application")
+        if not previous:raise ValueError("The one-time package needs the verified 0.6.0 application")
         validate_app(previous,old)
         bootstrap.mkdir(parents=True,exist_ok=False)
     (feed/"objects").mkdir(parents=True,exist_ok=True)
@@ -189,10 +189,10 @@ def main():
     p.add_argument("--app",type=Path,help="build/application produced by release.py")
     p.add_argument("--key",type=Path,help="private PEM path outside the repository")
     p.add_argument("--verify",action="store_true",help="check the signed feed and its chunks without writing or signing")
-    p.add_argument("--out",type=Path,default=ROOT/"updates")
+    p.add_argument("--out",type=Path,default=ROOT/"updates"/"v2")
     p.add_argument("--notes",type=Path,default=ROOT/"engine/notes.txt")
-    p.add_argument("--bootstrap",type=Path,help="optional output folder for the one-time 0.5.1 package")
-    p.add_argument("--previous",type=Path,help="pristine 0.5.1 build/application for --bootstrap")
+    p.add_argument("--bootstrap",type=Path,help="optional output folder for the one-time 0.6.0 package")
+    p.add_argument("--previous",type=Path,help="pristine 0.6.0 build/application for --bootstrap")
     p.add_argument("--exe",type=Path,help="optional one-time Windows executable")
     args=p.parse_args()
     if args.verify:

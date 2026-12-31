@@ -7,13 +7,14 @@ import {runInNewContext} from "node:vm";
 // Timers run locally and no network requests leave the process.
 const client=readFileSync(new URL("../app/modules/Maintenance.sys.mjs",import.meta.url),"utf8");
 const source=client.slice(client.indexOf("async function collect("),client.indexOf("function detail("));
-const url="https://example.invalid/revision/updates/objects/test.0.vup";
+const channel=client.match(/const channel="([^"]+)"/)[1];
+const url="https://example.invalid/revision"+channel+"objects/test.0.vup";
 
 function transport(responses,options={}) {
   const controller=new AbortController(),calls=[],delays=[],events=[];
   let timeout;
   const context={
-    AbortController,controller,Uint8Array,
+    AbortController,controller,Uint8Array,channel,
     head:"https://example.invalid/commits/main",
     Message:class extends Error {},
     state:{phase:"downloading"},
@@ -45,7 +46,7 @@ function transport(responses,options={}) {
     clearTimeout(id){if(timeout===id)timeout=null;},
   };
   const request=runInNewContext(source+"\nrequest",context);
-  return {calls,delays,events,controller,run:()=>request(url,4,()=>{})};
+  return {calls,delays,events,controller,run:(target=url)=>request(target,4,()=>{})};
 }
 
 test("a transient 503 only retries the same requested object",async()=>{
@@ -81,4 +82,12 @@ test("rate limits, long retry delays, oversize or permanent HTTP failures do not
     assert.deepEqual(t.calls,[url]);
     assert.deepEqual(t.delays,[]);
   }
+});
+test("missing v2 manifest reports an unpublished build without retrying",async()=>{
+  assert.equal(channel,"/updates/v2/");
+  const t=transport([{status:404}]);
+  const manifest="https://example.invalid/revision"+channel+"stable.v1";
+  await assert.rejects(t.run(manifest),/signed Windows release/);
+  assert.deepEqual(t.calls,[manifest]);
+  assert.deepEqual(t.delays,[]);
 });

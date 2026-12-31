@@ -8,6 +8,7 @@ export function cancelPending(win) {
   if (root.hasAttribute("vesper-fullscreen-requested")) {
     root.removeAttribute("vesper-fullscreen-requested");
     if (win.fullScreen) win.fullScreen=false;
+    else if (root.getAttribute("sizemode")==="fullscreen") root.setAttribute("sizemode","normal");
   }
 }
 export function shouldOpen(win) {

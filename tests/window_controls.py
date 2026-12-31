@@ -1,6 +1,6 @@
 """Windows browser chrome, tabs menu, site controls and real video regression tests.
 
-Run only on a temporary, English-language Wine desktop with the 0.6.0 app,
+Run only on a temporary, English-language Wine desktop with the 0.7.0 app,
 Marionette chrome access, 100% scaling, one tab and fixture.py on 18560.
 Synthetic input and clipboard content are confined to that display.
 """
@@ -140,16 +140,22 @@ def run(d):
        return v.getBoundingClientRect().height>90 && v.getBoundingClientRect().height<450 &&
          document.querySelectorAll("#allTabsMenu-allTabsView-tabs .all-tabs-item").length>0''')
     click("#allTabsMenu-searchTabs")
-    d.until('window.gURLBar.searchMode?.entry==="tabmenu"')
-    tabSource=d.run("return window.gURLBar.searchMode.source")
-    assert isinstance(tabSource,int)
-    native("type","--delay",20,"long")
-    time.sleep(.29)
-    assert d.run('return window.gURLBar.value')=="long"
-    key("Escape");key("Escape");leave()
+    switcher='document.querySelector("#vesper-switcher").open && document.activeElement.id==="vs-tab-query"'
+    d.until(switcher)
+    native("type","--delay",20,"vesper.localhost")
+    d.until('document.querySelectorAll("#vs-tab-results [aria-selected=true]").length===1')
+    assert d.run('return document.getElementById("vs-tab-query").value')=="vesper.localhost"
+    click('#vs-tab-filters button[data-filter="pinned"]')
+    d.until('!document.getElementById("vs-tab-empty").hidden')
+    key("Escape")
+    d.until('!document.querySelector("#vesper-switcher").open')
+    leave()
     key("ctrl+shift+a")
-    d.until('window.gURLBar.searchMode?.source==='+str(tabSource))
-    key("Escape");key("Escape");leave()
+    d.until(switcher)
+    assert d.run('return document.querySelector("#vs-tab-query").value==="" && document.querySelector("#vs-tab-count").textContent==="1 tab"')
+    key("Return")
+    d.until('!document.querySelector("#vesper-switcher").open')
+    leave()
     key("ctrl+shift+f",.44)
     d.until('window.gBrowser.currentURI.spec.startsWith("about:addons")')
     d.until("!window.gBrowser.selectedTab.hasAttribute('busy') && " +

@@ -124,7 +124,7 @@
  * transitionend. A fixed width on the tab itself breaks BOTH directions. */
 :root[vesper] #tabbrowser-tabs[orient="horizontal"] { --tab-max-width: 222px; }
 :root[vesper-motion] #tabbrowser-tabs[orient="horizontal"] {
-  --tab-width-transition: min-width 170ms var(--vs-ease), max-width 170ms var(--vs-ease);
+  --tab-width-transition: min-width 205ms var(--vs-ease), max-width 205ms var(--vs-ease);
 }
 :root[vesper] #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned],[fadein]) {
   --tab-width-transition: min-width 120ms cubic-bezier(.27,.12,.17,1), max-width 120ms cubic-bezier(.27,.12,.17,1);
@@ -146,6 +146,7 @@
 :root[vesper] .tabbrowser-tab:hover .tab-background { background:var(--vs-hover) !important; }
 :root[vesper] .tabbrowser-tab:is([visuallyselected],[multiselected]) .tab-background {
   background:var(--vs-select) !important; border-color:var(--vs-line) !important;
+  box-shadow:inset 0 1px 0 #ffffff08,0 1px 3px #040e1010!important;
 }
 :root[vesper] :is(.tab-label-container,.tab-label,.tab-content,.tab-icon-image) { opacity:1 !important; }
 :root[vesper] .tab-close-button { border-radius: 6px !important; }
@@ -382,10 +383,16 @@
 #vesper-progress.moving, #vesper-progress.complete {opacity:1;}
 #vesper-progress.done {opacity:0;}
 :root[vesper-motion] #vesper-progress.moving {
-  transition:transform 300ms cubic-bezier(.15,.55,.3,.98), opacity 90ms;
+  transition:opacity 85ms;
 }
-:root[vesper-motion] #vesper-progress.complete {transition:transform 270ms var(--vs-ease);}
-:root[vesper-motion] #vesper-progress.done {transition:opacity 320ms ease-out;}
+:root[vesper-motion] #vesper-progress.done {transition:opacity 270ms ease-out;}
+:root[vesper-motion] #vesper-progress::before {
+  content:"";position:absolute;right:2.5%;bottom:0;
+  width:min(8%,64px);height:2px;border-radius:4px;
+  background:linear-gradient(90deg,transparent,var(--vs-beam),transparent);
+  filter:drop-shadow(0 -1px 4px var(--vs-beam));
+}
+:root[vesper-motion] #vesper-progress.complete::before {opacity:0;transition:opacity .25s ease-out;}
 @media (forced-colors:active) {
   #vesper-progress::after {background:Highlight;forced-color-adjust:none;}
   #vesper-domain {color:FieldText;}
@@ -393,8 +400,14 @@
 :root[vesper-motion] :is(.toolbarbutton-icon,.tab-background,.tab-close-button,.urlbar-background) {
   transition: background-color 170ms, border-color 180ms, box-shadow 210ms, color 180ms !important;
 }
-:root[vesper-motion] #urlbar[open] .urlbarView { animation:vs-unfold 230ms var(--vs-ease); transform-origin:top; }
-@keyframes vs-unfold { from {opacity:0;transform:translateY(-7px) scaleY(.95)} to {opacity:1;transform:none} }
+:root[vesper-motion] #urlbar[open] .urlbarView { animation:vs-unfold 250ms var(--vs-ease); transform-origin:top; }
+@keyframes vs-unfold { from {opacity:0;transform:translateY(-10px) scale(.99)} to {opacity:1;transform:none} }
+:root[vesper-motion] #urlbar[open] .vesper-scopes {animation:vs-scope-in .3s var(--vs-ease) backwards}
+@keyframes vs-scope-in {from{opacity:0;transform:translateY(-4px)}}
+:root[vesper-motion] #nav-bar .toolbarbutton-1:not([disabled]) .toolbarbutton-icon {
+  transition:background-color .15s, color .16s, scale .2s var(--vs-ease) !important;
+}
+:root[vesper-motion] #nav-bar .toolbarbutton-1:not([disabled]):active .toolbarbutton-icon {scale:.88}
 :root[vesper] :is(#fxa-toolbar-menu-button, #appMenu-fxa-status2, #appMenu-create-profile-button,
   #appMenu-profiles-button, #appMenu-fxa-separator, #appMenu-fxa-sign-in-promo, #appMenu-referrals-button,
   #appMenu-menu-message, #appMenu-new-ai-window-button, #appMenu-new-classic-window-button,
@@ -781,3 +794,71 @@
 }
 :root[vesper-motion] #downloadsPanel-mainView .vs-downloads-tray {animation:vs-download-enter .36s var(--vs-ease);}
 @keyframes vs-download-enter {from{opacity:0;transform:translateY(-5px)}}
+
+/* Search open tabs without opening a website or changing the address. */
+#vesper-switcher {
+  --vs-quiet:color-mix(in srgb,var(--vs-accent) 13%,transparent);
+  box-sizing:border-box; width:min(566px,calc(100vw - 42px));
+  padding:0; max-height:min(610px,calc(100vh - 56px)); position:fixed;
+  margin:clamp(26px,14vh,155px) auto auto;
+  inset:0; overflow:hidden; background:var(--vs-popup);color:var(--vs-ink);
+  border:1px solid color-mix(in srgb,var(--vs-ink) 17%,transparent);
+  border-radius:21px; box-shadow:0 28px 92px #040b0c40,0 6px 21px #06101124;
+  font:450 13px/1.35 var(--vs-font); -moz-window-dragging:no-drag;
+}
+#vesper-switcher::backdrop {background:#0d14174d;backdrop-filter:blur(8px)}
+#vesper-switcher[open] {display:flex;flex-direction:column;max-height:calc(86vh - 24px)}
+#vesper-switcher [hidden] {display:none!important}
+#vesper-switcher :is(input,button,kbd) {
+  box-sizing:border-box;appearance:none;min-height:0;min-width:0;margin:0;
+  background:none;color:inherit;padding:0;box-shadow:none;border:0;border-radius:0;font:inherit;
+}
+#vesper-switcher button {cursor:pointer}
+#vesper-switcher button:focus-visible {outline:2px solid var(--vs-accent);outline-offset:2px}
+#vesper-switcher header {display:flex;align-items:center;gap:14px;padding:15px 19px 14px}
+#vesper-switcher header svg {width:22px;height:22px;fill:none;stroke:var(--vs-muted);stroke-width:1.75;stroke-linecap:round;}
+#vesper-switcher #vs-tab-query {height:35px;font:470 17px var(--vs-font);letter-spacing:-.03em;flex:1;outline:none}
+#vesper-switcher #vs-tab-query::placeholder {color:var(--vs-muted);opacity:.92}
+#vesper-switcher .vs-tab-dismiss,#vesper-switcher kbd {font:500 11px/1 var(--vs-font);border:1px solid var(--vs-line);border-radius:6px;color:var(--vs-muted);padding:5px 7px}
+#vesper-switcher .vs-tab-dismiss:hover {background:var(--vs-hover);color:var(--vs-ink)}
+#vs-tab-filters {display:flex;align-items:center;gap:3px;padding:0 16px 13px;border-bottom:1px solid var(--vs-line)}
+#vs-tab-filters button {color:var(--vs-muted);font:500 12px var(--vs-font);border-radius:25px;padding:7px 12px}
+#vs-tab-filters button:hover {background:var(--vs-hover);color:var(--vs-ink)}
+#vs-tab-filters button[aria-pressed=true] {background:var(--vs-quiet);color:var(--vs-accent)}
+#vs-tab-count {font-size:12px;color:var(--vs-muted);margin-left:auto;padding-right:3px;font-variant-numeric:tabular-nums}
+#vs-tab-results {max-height:385px;overflow:auto;scrollbar-width:thin;padding:8px;overscroll-behavior:contain}
+#vs-tab-empty {text-align:center;color:var(--vs-muted);font:470 14px var(--vs-font);margin:38px 16px}
+#vesper-switcher .vs-tab-item {
+  display:flex;align-items:center;gap:14px;padding:9px 13px;min-height:54px;
+  border-radius:12px;box-sizing:border-box;cursor:pointer;scroll-margin:7px;
+}
+#vesper-switcher .vs-tab-item[aria-selected=true] {background:var(--vs-hover);box-shadow:inset 0 0 0 1px var(--vs-line)}
+#vesper-switcher .vs-tab-icon {
+  display:grid;place-items:center;flex:none;width:31px;height:31px;
+  border-radius:9px;background:var(--vs-input);font-size:14px;color:var(--vs-muted);font-weight:600;
+}
+#vesper-switcher .vs-tab-icon img {width:17px;height:17px;object-fit:contain}
+#vesper-switcher .vs-tab-label {display:grid;grid-template-columns: minmax(0,1fr);gap:2px;flex:1;min-width:0}
+#vesper-switcher :is(strong,small,.vs-tab-state) {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vesper-switcher strong {font-weight:520;letter-spacing:-.01em}
+#vesper-switcher small,#vesper-switcher .vs-tab-state {font:440 11.5px/1.4 var(--vs-font);color:var(--vs-muted)}
+#vesper-switcher .vs-tab-state {max-width:31%}
+#vesper-switcher footer {border-top:1px solid var(--vs-line);padding:12px 18px;font-size:12px;color:var(--vs-muted);display:flex;gap:20px;}
+#vesper-switcher footer span {display:flex;align-items:center;gap:4px;}
+#vesper-switcher .vs-tab-hint {margin-left:auto;}
+#vesper-switcher footer kbd {padding:4px 5px}
+:root[vesper-motion] #vesper-switcher[open] {animation:vs-switch-open .29s var(--vs-ease) backwards;transform-origin:50% 12%}
+:root[vesper-motion] #vesper-switcher[open]::backdrop {animation:vs-switch-shade .22s ease-out backwards}
+:root[vesper-motion] #vs-tab-filters button {transition:background .16s, color .16s}
+:root[vesper-motion] #vesper-switcher .vs-tab-icon {transition:transform .28s var(--vs-ease)}
+:root[vesper-motion] #vesper-switcher [aria-selected=true] .vs-tab-icon {transform:scale(1.075)}
+@keyframes vs-switch-open {from{opacity:0;transform:translateY(-13px) scale(.964)}}
+@keyframes vs-switch-shade {from{opacity:0}}
+@media(max-width:500px){
+  #vs-tab-count,#vesper-switcher .vs-tab-hint {display:none}
+  #vs-tab-filters button{padding-inline:8px}
+}
+@media (forced-colors:active){
+  #vesper-switcher {border:1px solid CanvasText;}
+  #vs-tab-filters button[aria-pressed=true], #vesper-switcher .vs-tab-item[aria-selected=true] {outline:2px solid Highlight;outline-offset:-2px}
+}

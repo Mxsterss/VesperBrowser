@@ -22,6 +22,7 @@ pref("media.videocontrols.picture-in-picture.video-toggle.enabled", false);
 pref("browser.shell.checkDefaultBrowser", false);
 pref("browser.shell.checkDefaultBrowser.disabledByPolicy", false);
 pref("browser.startup.page", 1);
+pref("vesper.keepWindowLayout", false);
 pref("browser.startup.homepage", "about:home");
 pref("browser.startup.homepage.abouthome_cache.enabled", false);
 pref("browser.aboutwelcome.enabled", false);

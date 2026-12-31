@@ -20,7 +20,7 @@ ROOT=fork.ROOT
 VERSION=fork.VER
 META=json.loads((ROOT/'engine/release.json').read_text())
 MOZILLA='https://archive.mozilla.org/pub/firefox/releases/'+META['version']+'/'
-SDK='https://www.7-zip.org/a/lzma2606.7z'
+SDK='https://github.com/ip7z/7zip/releases/download/26.06/lzma2606.7z'
 SDK_SHA256='1d9da340870b12712e9068be178a4436fbad785486b62aed6e2aa88ea1e3bb65'
 NAME='Vesper-'+VERSION+'-'
 SEVEN=os.environ.get('VESPER_7Z','7z')
@@ -78,6 +78,7 @@ def legal(out,changes):
 
 def source_members():
     members=['LICENSE','VERSION','package.json','package-lock.json','README.md','.gitignore','.gitattributes']
+    if (ROOT/"TODO.md").is_file():members.append("TODO.md")
     # Exclude local credentials, profiles and builds even when the source
     # package is created outside a Git checkout.
     extensions=set('bmp cpp css h hex html ico ini jpg js json md mjs nsi png py rc sh sha256 svg txt woff2 xhtml'.split())

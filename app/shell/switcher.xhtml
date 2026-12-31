@@ -1,0 +1,21 @@
+<html:dialog xmlns="http://www.w3.org/1999/xhtml" id="vesper-switcher" aria-label="Find a tab">
+  <header>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    <input id="vs-tab-query" type="text" role="combobox" aria-label="Find a tab" aria-controls="vs-tab-results" aria-expanded="true" aria-autocomplete="list" maxlength="160" placeholder="Find a tab by name or site" autocomplete="off" spellcheck="false" autofocus=""/>
+    <button class="vs-tab-dismiss" aria-label="Close tab search">Esc</button>
+  </header>
+  <div id="vs-tab-filters" role="group" aria-label="Filter open tabs">
+    <button data-filter="all" aria-pressed="true">All</button>
+    <button data-filter="pinned" aria-pressed="false">Pinned</button>
+    <button data-filter="audio" aria-pressed="false">Audio</button>
+    <button data-filter="sleeping" aria-pressed="false">Sleeping</button>
+    <span id="vs-tab-count" role="status"></span>
+  </div>
+  <div id="vs-tab-results" role="listbox" aria-label="Open tabs"></div>
+  <p id="vs-tab-empty" hidden="">No matching tabs</p>
+  <footer>
+    <span><kbd>Up</kbd><kbd>Down</kbd> Move</span>
+    <span><kbd>Enter</kbd> Switch</span>
+    <span class="vs-tab-hint"><kbd>Esc</kbd> Close</span>
+  </footer>
+</html:dialog>

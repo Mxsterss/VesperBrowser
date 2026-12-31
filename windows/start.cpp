@@ -7,6 +7,45 @@ int dispatch(int count,wchar_t** argv,const std::wstring& self);
 
 namespace {
 using namespace vesper;
+struct Target {
+    const std::wstring& host;
+    HWND active=nullptr;
+    HWND minimized=nullptr;
+};
+
+BOOL CALLBACK findNormal(HWND window,LPARAM data) {
+    if (!IsWindowVisible(window) || !GetPropW(window,kNormalWindow) ||
+        !IsWindowEnabled(window) || GetWindow(window,GW_OWNER)) return TRUE;
+    auto& target=*reinterpret_cast<Target*>(data);
+    DWORD pid=0;
+    GetWindowThreadProcessId(window,&pid);
+    HANDLE proc=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
+    if (!proc) return TRUE;
+    std::wstring image(32768,L'\0');
+    DWORD size=DWORD(image.size());
+    bool match=QueryFullProcessImageNameW(proc,0,image.data(),&size) &&
+               !_wcsicmp(image.c_str(),target.host.c_str());
+    CloseHandle(proc);
+    if (!match) return TRUE;
+    if (IsIconic(window)) {
+        if (!target.minimized) target.minimized=window;
+        return TRUE;
+    }
+    target.active=window;
+    return FALSE;
+}
+
+bool activateExisting(const std::wstring& host) {
+    // EnumWindows visits the frontmost windows first. Never decide based
+    // on a title, an executable basename, or a stale process id.
+    Target target{host};
+    EnumWindows(findNormal,reinterpret_cast<LPARAM>(&target));
+    const HWND w=target.active ? target.active : target.minimized;
+    if (!w || !GetPropW(w,kNormalWindow)) return false;
+    if (IsIconic(w)) ShowWindowAsync(w,SW_RESTORE);
+    return SetForegroundWindow(w) || GetForegroundWindow()==w;
+}
+
 int failure(const wchar_t* message) {
     MessageBoxW(nullptr, message, L"Vesper", MB_OK | MB_ICONERROR);
     return 1;
@@ -104,6 +143,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
     std::wstring cmd = quote(host);
     if (!osHandoff) cmd += L" -app " + quote(app);
     if (count == 1) {
+        if (activateExisting(host)) { LocalFree(argv); return 0; }
         cmd += L" -vesper-activate";
     } else if (count == 2 && is(1,L"--private")) {
         cmd += L" -private-window";

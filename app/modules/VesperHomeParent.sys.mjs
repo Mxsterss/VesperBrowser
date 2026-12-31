@@ -8,9 +8,12 @@ const prefs = Services.prefs;
 const eligible = uri => uri?.specIgnoringRef === "about:home" || uri?.specIgnoringRef === "about:newtab";
 
 async function state() {
-  const engine = await SearchService.getDefault().catch(()=>null);
-  const items = await Promise.all(shortcuts().map(async item=>({...item,icon:await iconFor(item.url)})));
-  return {theme:themeName(),clock:prefs.getBoolPref("vesper.clock",false),shortcuts:prefs.getBoolPref("vesper.showShortcuts",true),
+  const visible = prefs.getBoolPref("vesper.showShortcuts",true);
+  const [engine,items] = await Promise.all([
+    SearchService.getDefault().catch(()=>null),
+    visible ? Promise.all(shortcuts().map(async item=>({...item,icon:await iconFor(item.url)}))) : shortcuts(),
+  ]);
+  return {theme:themeName(),clock:prefs.getBoolPref("vesper.clock",false),shortcuts:visible,
     reduce:prefs.getBoolPref("vesper.reduceMotion",false),engine:engine?.name || "DuckDuckGo",items,capacity:MAX_SHORTCUTS};
 }
 

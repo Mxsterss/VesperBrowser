@@ -1,3 +1,32 @@
+# Vesper 0.7.0 Windows preview checks
+
+Windows x64, en-US, Vesper build 20261231225703, Gecko 162.0.2. The Windows binaries were exercised under Wine with separate disposable Windows installations, test profiles and local web fixtures. An OS restart test uses the same registered command as Windows, including `-app` and `-os-restarted`. The app reported `restartedByOS=true`. No physical Windows computer was rebooted. Verify native DWM, battery saver, Windows Hello, taskbar grouping and restart behavior on target hardware.
+
+## What was reproduced
+
+The 0.6.0 launcher handled repeated shortcut clicks, but the raw engine activation path could still open a second normal window. More importantly, one Start shortcut relaunched two windows when both had been saved by the last session. This reproduced with two empty Home windows. Testing only repeated shortcut clicks missed that case.
+
+## Results
+
+| Area | Observed behavior |
+| --- | --- |
+| Automatic restore | Two saved Home windows restore to one Home. A second fixture had two different pages with two history entries each, one pinned. With the default layout those became one window with both histories, the selected page and the pin. The layout switch allowed both windows back. |
+| Windows restart request | The same two-window fixture produced one ordinary window with both pages and the pin in Continue mode. Home mode opened one Home tab even with both resume-once and OS-restart flags set. |
+| Activation | The launcher restored a minimized window. Direct engine activation, restart handoff and a burst of four launches left one normal window. A link opened in another tab. Ctrl+N and an explicit private-window request opened the requested windows. |
+| First launch | On a slow cold start, a previous nine-second timer could cancel setup before the window was ready, leaving Home in fullscreen. Setup now waits for Gecko startup. The slow first launch reached the full introduction, and Skip setup restored the ordinary window. |
+| Motion | Rapid stationary clicks hit consecutive close buttons. The tab strip test includes an overflowing 24-tab strip, twelve interrupted openings, middle click, keyboard actions and reduced motion. The in-field loading line advanced monotonically during a delayed response, completed and faded. The active-tab audio panel stayed in place. |
+| Interaction | Tested the tab finder from All tabs and Ctrl+Shift+A, keyboard switching across windows, a sleeping pinned tab, cached favicons and dismissing the palette. Tested shortcut reordering with the keyboard, editable full addresses, navigation, site information and clipboard behavior. |
+| Bookmarks and downloads | Four bookmark icons began at x=15, 55, 95 and 135 at 100% scale. The download manager reused its tab, supported filtering and fit all eight themes. |
+| Build | Python checked 75 application files, 25 modified or added toolkit entries and 137 browser entries. 30 Node tests including the signed feed and 17 Python tests passed. |
+| Offline patch | Installed the published 0.6.0 offline package and verified the original 75 files. The new patch rejected an active app and a changed baseline. Locking the last replacement caused rollback to the original files and file IDs. After unlocking, 8 of 75 program files changed. The other 67, the uninstaller and an unrelated test file retained contents, dates and file IDs. No Home notes receipt was created. Replay was refused. |
+| Data | Compared SHA-256, byte length, modification time and file ID before launching again. All 400 files under the two Vesper data roots and the test Downloads folder matched. This included a real disposable browser profile with history, a bookmark, settings and a two-window session, plus an unregistered synthetic profile with placeholder extension, password-store and other files. No personal data or real credentials were used. |
+| Installer | A fresh bundled install and the upgraded install matched the same application manifest. |
+
+Use the test setup at the end of this document. The new checks in `tests/desktop_entry.py` and `tests/restore_windows.py` take the absolute path to the test launcher inside a disposable Wine prefix. Run `tests/home_interaction.py` on a single Home page with the original five shortcuts. Never expose a privileged automation endpoint on a real browsing profile.
+
+The 0.6.0 feed is preserved. Its old publisher pin cannot authenticate a different key. The offline upgrade and fresh installs include the 0.7.0 publisher pin. New checks use a separate signed manifest under `updates/v2`. Changes to the browser or host machine can affect timings. Results for earlier versions below are historical.
+
+
 # Vesper 0.6.0 Windows preview checks
 
 The release targets Windows x64, en-US, Gecko 162.0.2, engine build 20261218144139, Vesper build 20261226233803. The tests ran the Windows executables under Wine 12 on an isolated Linux desktop. They used generated test data, loopback sites and public sites. No personal browser profile was used.

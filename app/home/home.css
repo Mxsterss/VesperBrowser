@@ -31,24 +31,32 @@ main {position:relative;width:min(602px,calc(100vw - 56px)); height:56px; transf
 #clock {position:absolute;bottom:calc(100% + clamp(24px,4.2vh,50px));width:100%;display:grid;justify-items:center;gap:4px;text-shadow:0 2px 24px #101c1a17;animation:arrive .65s var(--ease) both}
 #clock time {font:500 clamp(54px,8.5vh,86px)/1.08 Manrope,Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 #clock span {font:470 16px Manrope,Inter,sans-serif;letter-spacing:-.015em}
-#field {position:absolute;inset:0 0 auto;z-index:2;border:1px solid var(--line);border-radius:17px;background:var(--field);
-  box-shadow:0 4px 18px var(--shadow);backdrop-filter:blur(19px);transition:inset .32s var(--ease),background .25s,box-shadow .25s,border-color .25s;animation:appear .38s var(--ease) both;}
+#field {position:absolute;inset:0 0 auto;z-index:2;border:1px solid var(--line);border-radius:18px;background:var(--field);
+  box-shadow:0 4px 18px var(--shadow);backdrop-filter:blur(19px);transition:inset .36s var(--ease),background .24s,box-shadow .28s,border-color .25s,border-radius .35s var(--ease);animation:appear .42s var(--ease) backwards;}
 #query {display:flex;align-items:center;gap:13px;min-height:54px;padding:0 11px 0 17px;transition:min-height .34s var(--ease)}
-#mark {opacity:.94;object-fit:contain}
+#mark {opacity:.94;object-fit:contain;transition:opacity .2s,transform .33s var(--spring)}
+#field:focus-within #mark {opacity:1;transform:scale(1.09)}
 :root[data-theme=paper] #mark {filter:brightness(.26)}
 #search {font:440 14px/1.5 Inter,sans-serif;min-width:0;outline:none;width:100%;height:43px;letter-spacing:-.023em;padding:0;caret-color:currentColor}
 #search::placeholder {color:var(--muted);opacity:1}
 .icon {width:34px;height:34px;border-radius:50%;flex:none;padding:0;color:var(--muted)}
 .icon:hover {background:var(--hover);color:var(--ink)}
-#field:focus-within {inset:-4px clamp(-24px,calc((602px - 100vw)/2 + 14px),-7px) auto;background:var(--card);box-shadow:0 14px 40px rgb(3 12 13 / 20%)}
+#field:focus-within {inset:-6px clamp(-30px,calc((602px - 100vw)/2 + 14px),-7px) auto;background:var(--card);
+  border-color:color-mix(in srgb,var(--ink) 24%,transparent);border-radius:22px;box-shadow:0 20px 60px rgb(3 12 13 / 17%),0 4px 16px var(--shadow)}
 #field:focus-within #query {min-height:57px}
-#field .vesper-scopes {overflow:hidden;height:0;visibility:hidden;opacity:0;padding:0 12px;transition:opacity .15s, height .26s var(--ease), visibility .18s;}
-#field:focus-within .vesper-scopes {opacity:1;visibility:visible;height:43px;align-items:flex-start;}
-#field:focus-within ~ #sites {translate:0 46px;}
+#field .vesper-scopes {overflow:hidden;height:0;visibility:hidden;opacity:0;padding:0 12px;align-items:flex-start;
+  transition:opacity .15s,height .3s var(--ease),visibility .18s;}
+#field:focus-within .vesper-scopes {opacity:1;visibility:visible;height:44px;}
+#field:focus-within .vesper-scopes button {animation:scope-in .29s var(--ease) backwards}
+#field:focus-within .vesper-scopes button:nth-child(2){animation-delay:.025s}
+#field:focus-within .vesper-scopes button:nth-child(3){animation-delay:.05s}
+#field:focus-within .vesper-scopes button:nth-child(4){animation-delay:.075s}
+#field:focus-within ~ #sites {translate:0 42px;}
 #field .go,#field[data-text] .lens {display:none}
 #field[data-text] .go {display:block}
 #field[data-text] #submit {color:var(--card);background:var(--ink);animation:grow .29s var(--spring)}
-#results {margin:0 7px 7px;max-height:max(42px,calc(50vh - 85px));overflow:auto;scrollbar-width:thin;animation:appear .22s var(--ease) both}
+#results {margin:0 7px 7px;max-height:max(42px,calc(50vh - 85px));overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;animation:appear .22s var(--ease) backwards}
+#results[aria-busy] {pointer-events:none}
 #results button {width:100%;height:42px;padding:0 11px;gap:13px;border-radius:10px;font-size:13px;justify-content:flex-start;letter-spacing:-.012em}
 #results button[aria-selected=true],#results button:hover {background:var(--hover)}
 #results :is(strong,small) {text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-width:0;text-align:left}
@@ -59,13 +67,18 @@ main {position:relative;width:min(602px,calc(100vw - 56px)); height:56px; transf
 #notice {padding:0 18px 14px;color:var(--muted);font-size:13px}
 #sites {position:absolute;top:calc(100% + 24px);width:100%;display:flex;justify-content:center;gap:clamp(10px,2.1vw,20px);flex-wrap:wrap;transition:opacity .2s,translate .28s var(--ease)}
 main:has(#results:not([hidden]),#notice:not([hidden])) #sites {opacity:0;translate:0 8px;pointer-events:none;visibility:hidden}
-#sites button {border:1px solid var(--line);background:var(--field);border-radius:13px;width:46px;height:46px;padding:0;box-shadow:0 3px 12px rgb(4 8 8 / 6%);backdrop-filter:blur(14px);animation:arrive .44s var(--ease) backwards}
+#sites button {border:1px solid var(--line);background:var(--field);border-radius:14px;width:46px;height:46px;padding:0;box-shadow:0 3px 12px rgb(4 8 8 / 6%);backdrop-filter:blur(14px)}
+#sites:not([data-drawn]) button {animation:tile-in .42s var(--ease) backwards}
 #sites button:nth-child(2) {animation-delay:.03s}
 #sites button:nth-child(3) {animation-delay:.06s}
 #sites button:nth-child(4) {animation-delay:.09s}
 #sites button:nth-child(5) {animation-delay:.12s}
 #sites button:nth-child(n+6) {animation-delay:.15s}
-#sites button:hover,#sites button[data-over] {transform:translateY(-4px);border-color:color-mix(in srgb,currentColor 34%,transparent);box-shadow:0 6px 15px var(--shadow);background:var(--raised)}
+#sites button:is(:hover,:focus-visible,[data-over]) {transform:translateY(-4px);border-color:color-mix(in srgb,currentColor 34%,transparent);box-shadow:0 7px 17px var(--shadow);background:var(--raised)}
+#sites button[data-over] {outline:2px solid currentColor;outline-offset:3px}
+#sites button :is(img,svg,.initial) {transition:transform .28s var(--spring)}
+#sites button:is(:hover,:focus-visible) :is(img,.initial) {transform:scale(1.085)}
+#sites button:is(:hover,:focus-visible) svg {transform:rotate(90deg)}
 #sites button:active {transform:scale(.94)}
 #sites img {width:22px;height:22px;object-fit:contain;pointer-events:none}
 :root[data-theme=paper] img[src$="/github.svg"] {filter:brightness(.2)}
@@ -88,6 +101,8 @@ footer button:hover {background:var(--hover)}
 #remove {margin-right:auto;padding:0 6px;color:var(--warn)}
 #error {font-size:13px;color:var(--warn)}
 @keyframes arrive {from{opacity:0;transform:translateY(10px)}}
+@keyframes tile-in {from{opacity:0;translate:0 13px;scale:.905}}
+@keyframes scope-in {from{opacity:0;translate:0 -7px}}
 @keyframes appear {from{opacity:0;transform:translateY(5px) scale(.989)}}
 @keyframes grow {from{opacity:0;transform:scale(.86)}}
 @media (max-width:658px){ #field:focus-within {inset:-4px -9px auto} }
@@ -100,6 +115,8 @@ footer button:hover {background:var(--hover)}
 @media (max-width:490px){main{width:calc(100vw - 36px)} #sites{gap:9px}#sites button{width:40px;height:40px;border-radius:12px}#query{gap:8px;padding:0 9px 0 12px}#search{font-size:13px}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 :root[data-reduce] * {animation:none !important;transition:none !important}
+:root[data-reduce] :is(#sites button,#sites img,#sites svg,#sites .initial,#field #mark) {transform:none!important}
+@media (prefers-reduced-motion:reduce){:is(#sites button,#sites img,#sites svg,#sites .initial,#field #mark){transform:none!important}}
 @media(forced-colors:active){:root{--ink:CanvasText;--line:CanvasText;--muted:CanvasText;--field:Canvas;--card:Canvas}#results button[aria-selected=true]{outline:1px solid Highlight}}
 
 @font-face {font-family:Newsreader;src:url("newsreader.woff2");font-weight:200 800}

@@ -1,4 +1,33 @@
-# Vesper 0.6.0 for Windows
+# Vesper for Windows
+
+## 0.7.0
+
+[Windows x64 packages and checksums](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.7.0) · [Test results](docs/Verification.md) · [Update guide](docs/Updates.md)
+
+- [x] Reproduce the extra window on restore and test the OS restart path, regular launch, repeated shortcuts and link handoff.
+- [x] Restore ordinary tabs together by default. Keep pinned tabs, histories and the selected tab. Make the previous window layout optional.
+- [x] Keep fresh Home startup, explicit new windows and private sessions separate.
+- [x] Bring the next close button into place immediately. Animate tab entry, selection, the loading line, shortcut moves and Home search.
+- [x] Add an on-demand tab finder to the existing menu and Ctrl+Shift+A. Keep private tabs out of normal results.
+- [x] Preview themes in Appearance. Respect reduced motion and pause the Home clock in hidden tabs.
+- [x] Keep the original signed feed intact and move new builds to a separate manual update channel.
+- [x] Verify the offline upgrade from the original 0.6.0 installer, including rollback, replay protection and data preservation.
+- [ ] Publish the tagged release and test manual update checks against the public commit.
+
+### Updating your PC
+
+1. Confirm Vesper 0.6.0 for Windows x64. If using 0.5.1, apply the [0.6.0 patch](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.6.0) first.
+2. Finish transfers, close Vesper and keep a backup of important files and profiles. Run **Vesper-0.7.0-Update-x64.exe** once without uninstalling.
+3. Launch Vesper from your usual shortcut. In Settings → General, leave **Keep separate windows** off if you want one restored window.
+4. Save your regular tabs and restart Windows. Verify that only one ordinary Vesper window comes back. Check pins, bookmarks and extensions.
+5. For future releases, choose **Settings → Updates → Check for updates**.
+
+A real Windows reboot and the hardware-specific DWM glass effect need confirmation on Windows. The automated test systems exercise the Windows executables under Wine.
+
+## 0.6.0 archive
+
+The links and checklist below refer to the earlier 0.6.0 release.
+
 
 [One-time update from 0.5.1](https://raw.githubusercontent.com/Mxsterss/VesperBrowser/ccada90f45ee30a5bfc7b092d4757a8601025c16/0.6.0/Vesper-0.6.0-Update-x64.zip) · [All Windows downloads](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.6.0) · [Source](https://github.com/Mxsterss/VesperBrowser)
 

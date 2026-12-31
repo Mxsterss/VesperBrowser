@@ -8,3 +8,4 @@
 *.zip binary
 *.vup binary
 updates/stable.v1 -text -diff
+updates/v2/stable.v1 -text -diff

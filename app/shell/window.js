@@ -12,6 +12,15 @@
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const contrast = window.matchMedia("(forced-colors: active)");
   const welcome = ChromeUtils.importESModule("resource:///modules/vesper/Welcome.sys.mjs");
+  function skipPending(event) {
+    if (root.getAttribute("vesper-opening")!=="pending" || event.isComposing ||
+        !event.isTrusted || !["Escape","F11"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    pref.setBoolPref("vesper.welcome.complete",true);
+    welcome.cancelPending(window);
+    window.removeEventListener("keydown",skipPending,true);
+  }
   if (welcome.shouldOpen(window)) {
     root.setAttribute("vesper-opening","pending");
     // Let Gecko size the very first client area before exposing it. Keep
@@ -23,12 +32,12 @@
         root.setAttribute("sizemode","fullscreen");
       }
     }, {once:true});
-    window.setTimeout(() => {
-      if (root.getAttribute("vesper-opening")==="pending") welcome.cancelPending(window);
-    },9000);
+    // Slow first-run profile creation must not consume the introduction.
+    // Keep an escape hatch even before the dialog has been constructed.
+    window.addEventListener("keydown",skipPending,true);
   }
   const localHome = uri => uri === "about:home" || uri === "about:newtab";
-  let address=null;
+  let address=null, beam=null;
 
   function theme() {
     const name = pref.getStringPref("vesper.theme", "glass");
@@ -44,6 +53,7 @@
     const surface=["solid","acrylic","blur","compositor"][material] || "solid";
     if (surface!==root.getAttribute("vesper-material")) root.setAttribute("vesper-material",surface);
     root.toggleAttribute("vesper-motion", !(motion.matches || pref.getBoolPref("vesper.reduceMotion", false)));
+    beam?.updateMotion();
     root.toggleAttribute("vesper-frame", pref.getBoolPref("vesper.frame", true));
     root.toggleAttribute("vesper-bookmark-icons",pref.getBoolPref("vesper.bookmarkIcons",true));
   }
@@ -54,9 +64,13 @@
   // Re-evaluate the OS state after returning from Windows Personalization,
   // waking from sleep or leaving battery saver, without a timer or hook.
   if (win) window.addEventListener("activate",theme);
-  pref.addObserver("vesper.", theme);
+  // Changing a shortcut, a session option or update progress should not
+  // reset the native window material or restyle every open window.
+  const appearancePrefs = ["vesper.theme","vesper.tint","vesper.frame",
+    "vesper.reduceMotion","vesper.bookmarkIcons","vesper.gtk.composited"];
+  for (const key of appearancePrefs) pref.addObserver(key,theme);
   window.addEventListener("unload", () => {
-    pref.removeObserver("vesper.", theme);
+    for (const key of appearancePrefs) pref.removeObserver(key,theme);
     acrylic.removeEventListener("change", theme);
     motion.removeEventListener("change", theme);
     contrast.removeEventListener("change", theme);
@@ -66,84 +80,26 @@
   // Paint changes use the displayed tab's native progress notifications only.
   // A background navigation cannot restart or finish this tab's animation.
   const loading = {
-    visible: false, hideTimer: 0, resetTimer: 0, current: 0, timer: 0, started: 0,
-    show(restart = false) {
-      if (this.visible && !restart) return;
-      clearTimeout(this.hideTimer);
-      clearTimeout(this.resetTimer);
-      clearInterval(this.timer);
-      const el = byId("vesper-progress");
-      el.className = "";
-      el.style.transform = "scaleX(0)";
-      el.getBoundingClientRect();
-      this.current = .18;
-      this.started = performance.now();
-      this.visible = true;
-      el.className = "moving";
-      this.draw();
-      this.timer = setInterval(() => {
-        const elapsed = (performance.now() - this.started) / 1000;
-        // Front-load the response, coast while waiting for the server and
-        // leave the last part to the actual network completion event.
-        const target = .94 - .63 * Math.exp(-elapsed / .37) - .13 * Math.exp(-elapsed / 3.6);
-        if (target > this.current + .001) {
-          this.current=target;
-          this.draw();
-        }
-        if (elapsed>14 || this.current>=.94) clearInterval(this.timer);
-      }, 105);
-    },
-    draw() {
-      byId("vesper-progress").style.transform = "scaleX(" + this.current.toFixed(5) + ")";
-    },
-    finish(switched = false) {
-      if (!this.visible && !switched) return;
-      clearInterval(this.timer);
-      clearTimeout(this.hideTimer);
-      clearTimeout(this.resetTimer);
-      this.visible = false;
-      const el = byId("vesper-progress");
-      if (switched) {
-        el.className = "";
-        return;
-      }
-      const animate = root.hasAttribute("vesper-motion");
-      const delay = animate ? Math.max(0, 150 - (performance.now() - this.started)) : 0;
-      this.hideTimer = setTimeout(() => {
-        el.className = "complete";
-        this.current = 1;
-        this.draw();
-        this.resetTimer = setTimeout(() => el.className = "done", animate ? 280 : 0);
-      }, delay);
-    },
     onStateChange(progress, request, flags) {
       const wpl = Ci.nsIWebProgressListener;
       if (!(flags & wpl.STATE_IS_NETWORK) || !progress?.isTopLevel) return;
       if (flags & wpl.STATE_START) {
         // A remote nsIRequest can throw NS_ERROR_NOT_IMPLEMENTED on .name.
         // Details arrive through onLocationChange, which has a real URI.
-        this.show();
+        beam.show();
       } else if (flags & wpl.STATE_STOP) {
-        this.finish();
+        beam.finish();
         address?.update();
       }
     },
     onProgressChange(webProgress, request, current, max, total, totalMax) {
       // The selected browser's filtered byte callbacks can omit webProgress.
-      if (this.visible && totalMax > 0 && total > 0 && webProgress?.isTopLevel !== false) {
-        this.current = Math.max(this.current, Math.min(.95, total/totalMax * .9));
-        this.draw();
-      }
+      if (webProgress?.isTopLevel !== false) beam.bytes(total,totalMax);
     },
     onLocationChange(progress, request, uri) {
       if (progress?.isTopLevel === false) return;
       page(uri);
-      if (uri?.schemeIs("about")) this.finish(true);
-    },
-    destroy() {
-      clearInterval(this.timer);
-      clearTimeout(this.hideTimer);
-      clearTimeout(this.resetTimer);
+      if (uri?.schemeIs("about")) beam.finish(true);
     },
   };
   let bookmarkFrame=0, bookmarkObserver;
@@ -199,6 +155,8 @@
       theme();
     }
     address=ChromeUtils.importESModule("resource:///modules/vesper/Address.sys.mjs").attachAddress(window);
+    beam=ChromeUtils.importESModule("resource:///modules/vesper/Progress.sys.mjs")
+      .attachProgress(window,byId("vesper-progress"));
     page(gBrowser.currentURI);
     gBrowser.addProgressListener(loading);
     if (root.hasAttribute("vesper-opening")) welcome.show(window);
@@ -206,13 +164,28 @@
       ChromeUtils.importESModule("resource:///modules/vesper/Maintenance.sys.mjs").showReceipt(window);
     }
     ChromeUtils.importESModule("resource:///modules/vesper/Scopes.sys.mjs").attachUrlbar(window);
+    let active=gBrowser.selectedTab, selection;
     gBrowser.tabContainer.addEventListener("TabSelect", () => {
+      const tab=gBrowser.selectedTab;
+      selection?.cancel();
+      // Move only the highlight. Leave the text, icons, close button and
+      // hit targets stationary, including when a page is still loading.
+      if (root.hasAttribute("vesper-motion") && active?.isConnected && !active.closing &&
+          !tab.pinned && !tab.hasAttribute("pending") && tab.hasAttribute("fadein") &&
+          !gBrowser.tabContainer.hasAttribute("movingtab")) {
+        const x=tab.elementIndex<active.elementIndex ? 11 : -11;
+        selection=tab.querySelector(".tab-background")?.animate([
+          {transform:"translateX("+x+"px) scaleX(.95)",opacity:.4},
+          {transform:"none",opacity:1}
+        ],{duration:225,easing:"cubic-bezier(.18,.83,.21,1)"});
+      }
+      active=tab;
       page(gBrowser.currentURI);
-      if (gBrowser.selectedTab.hasAttribute("busy") && !localHome(gBrowser.currentURI.specIgnoringRef)) loading.show(true);
-      else loading.finish(true);
+      if (gBrowser.selectedTab.hasAttribute("busy") && !localHome(gBrowser.currentURI.specIgnoringRef)) beam.show(true);
+      else beam.finish(true);
     });
     window.addEventListener("unload", () => {
-      loading.destroy();
+      beam.destroy();
       bookmarkObserver?.disconnect();
       if (bookmarkFrame) window.cancelAnimationFrame(bookmarkFrame);
       address?.destroy();
@@ -222,7 +195,14 @@
   function delayed(subject) {
     if (subject !== window) return;
     Services.obs.removeObserver(delayed, "browser-delayed-startup-finished");
-    setup();
+    window.removeEventListener("keydown",skipPending,true);
+    try {
+      setup();
+    } finally {
+      // Do not strand users in fullscreen if a required component failed
+      // before Welcome could show its dialog or decline an external URL.
+      if (root.getAttribute("vesper-opening")==="pending") welcome.cancelPending(window);
+    }
   }
   Services.obs.addObserver(delayed, "browser-delayed-startup-finished");
   window.addEventListener("unload", () => {

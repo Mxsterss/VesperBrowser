@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 MAGIC="VESPER-WINDOWS-X64-1"
-BASE_BUILD="20261221173300"
+BASE_BUILD="20261226233803"
 REPO="Mxsterss/VesperBrowser"
 
 def baseline():

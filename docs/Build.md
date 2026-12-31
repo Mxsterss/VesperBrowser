@@ -70,13 +70,13 @@ Compare full builds by comparing the application manifests, then verify the file
 
 ## Updating an existing installation
 
-The small installer can reuse files from an intact Vesper 0.5.1 installation. Its reconstruction data comes from the signed upstream release media and the previous application's two checked resource archives. The table in `engine/upgrade.json` contains byte offsets, lengths and digests. Normal builds use this checked-in table and need no copy of 0.5.1.
+The small installer can reuse files from an intact Vesper 0.6.0 installation. Its reconstruction data comes from the signed upstream release media and the previous application's two checked resource archives. The table in `engine/upgrade.json` contains byte offsets, lengths and digests. Normal builds use this checked-in table and need no copy of 0.6.0.
 
 To reproduce the table from the extracted upstream `core` directory and the previous release, run the following at the project root.
 
 ```sh
-python3 tools/upgrade_index.py path/to/pristine/core path/to/0.5.1/application \
-  path/to/0.5.1/Application-SHA256.txt > build/rebuilt-upgrade.json
+python3 tools/upgrade_index.py path/to/pristine/core path/to/0.6.0/application \
+  path/to/0.6.0/Application-SHA256.txt > build/rebuilt-upgrade.json
 cmp build/rebuilt-upgrade.json engine/upgrade.json
 ```
 

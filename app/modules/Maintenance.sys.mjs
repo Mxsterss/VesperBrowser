@@ -6,6 +6,9 @@ import {setTimeout,clearTimeout} from "resource://gre/modules/Timer.sys.mjs";
 import {PrivateBrowsingUtils} from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 
 const feed="https://raw.githubusercontent.com/"+repository+"/";
+// Vesper 0.6 pins the first publisher key. Leave that signed feed intact.
+// The offline upgrade and fresh installs start with this second key.
+const channel="/updates/v2/";
 const head="https://api.github.com/repos/"+repository+"/commits/main";
 const trust={publicKey,paths,magic};
 const workPref="vesper.update.work";
@@ -99,7 +102,7 @@ async function requestOnce(url,maximum,onData,signal) {
       credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:cancel.signal,
     });
     if(!response.ok)try{await response.body?.cancel();}catch{}
-    if(response.status===404 && url.endsWith("/updates/stable.v1"))
+    if(response.status===404 && url.endsWith(channel+"stable.v1"))
       throw new Message("This push doesn’t include a signed Windows release yet.");
     if([403,429].includes(response.status))throw new Message("GitHub is limiting requests. Please check again later.");
     if([408,500,502,503,504].includes(response.status)){
@@ -167,7 +170,7 @@ export async function check(win) {
     const raw=new TextDecoder().decode(await request(head,1024)).trim();
     const commit=/^[0-9a-f]{40}$/.test(raw)?raw:JSON.parse(raw).sha;
     if(!/^[0-9a-f]{40}$/.test(commit))throw new Error("Wrong revision");
-    const bytes=await request(feed+commit+"/updates/stable.v1",32768);
+    const bytes=await request(feed+commit+channel+"stable.v1",32768);
     const manifest=await parseSigned(bytes,win.crypto,trust);
     if(controller.signal.aborted)throw new Error();
     if(manifest.build<=localBuild) {
@@ -200,7 +203,7 @@ async function unpack(win,entry,downloaded) {
   const buffer=new Uint8Array(entry.transfer);
   for(let i=0,offset=0;offset<buffer.length;i++){
     const amount=Math.min(chunkSize,buffer.length-offset);
-    const data=await request(feed+commit+"/updates/objects/"+entry.object+"."+i+".vup",
+    const data=await request(feed+commit+channel+"objects/"+entry.object+"."+i+".vup",
       amount,n=>downloaded(offset+n));
     if(data.length!==amount)throw new Error("Short update");
     buffer.set(data,offset);offset+=amount;

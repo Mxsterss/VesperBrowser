@@ -14,6 +14,7 @@ function load() {
     api = {
       library,
       identify: library.declare("VesperIdentify", ctypes.default_abi, ui, hwnd),
+      target: library.declare("VesperActivationTarget", ctypes.default_abi, ui, hwnd, ui),
       defaults: library.declare("VesperDefaults", ctypes.default_abi, ui, hwnd),
       colors: library.declare("VesperColors", ctypes.default_abi, ui, hwnd),
       mediaInventory: library.declare("VesperCanInspectMedia", ctypes.default_abi, ui),
@@ -31,7 +32,16 @@ function load() {
 export function identify(win) {
   const dll = load();
   if (!dll) return 0;
-  try { return dll.identify(dll.handle(win)); }
+  try {
+    const handle = dll.handle(win);
+    const id = dll.identify(handle);
+    const {PrivateBrowsingUtils} = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
+    if (id && win.toolbar.visible && !win.document.documentElement.hasAttribute("chromehidden")
+        && !PrivateBrowsingUtils.isWindowPrivate(win) && dll.target(handle,1)) {
+      win.addEventListener("unload", () => dll.target(handle,0), {once:true});
+    }
+    return id;
+  }
   catch (error) { console.error("Vesper window identity",error); return 0; }
 }
 export function canInspectMedia() {
