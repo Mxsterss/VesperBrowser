@@ -105,13 +105,13 @@ def windows(d, expected):
     def visit(hwnd, data):
         owner = w.DWORD()
         user.GetWindowThreadProcessId(hwnd, c.byref(owner))
-        if (owner.value == pid and user.IsWindowVisible(hwnd)
-                and user.GetPropW(hwnd, NORMAL)):
-            seen.append(hwnd)
+        if user.IsWindowVisible(hwnd) and user.GetPropW(hwnd, NORMAL):
+            seen.append(owner.value)
         return True
 
     assert user.EnumWindows(visit, 0)
     assert len(seen) == expected, ("Win32 visible regular windows", len(seen), expected)
+    assert set(seen) == {pid}, "Another process opened a Vesper window"
 
 
 def quit_browser(d):
@@ -125,8 +125,21 @@ def quit_browser(d):
         kernel.CloseHandle(handle)
 
 
-def start(version=NEW, restart=None, burst=0):
-    if restart:
+def start(version=NEW, restart=None, burst=0, collision=None):
+    if collision:
+        first, delay = collision
+        commands = {
+            "restart": f'"{host}" {restart}',
+            "launcher": [launcher],
+            "login": [host, "-app", config, "-os-autostart"],
+        }
+        order = [first, "restart" if first != "restart" else "login", "launcher"]
+        print("Timing test", order, delay, "ms between first and second command")
+        for i, stage in enumerate(order):
+            subprocess.Popen(commands[stage], executable=str(launcher if stage == "launcher" else host))
+            if i == 0:
+                time.sleep(delay / 1000)
+    elif restart:
         # Use the exact registration read from Windows, after matching it to
         # this VM's installed configuration. Never start cmd.exe.
         subprocess.Popen(f'"{host}" {restart}', executable=str(host))
@@ -145,9 +158,11 @@ def start(version=NEW, restart=None, burst=0):
     for p in extra:
         assert p.wait(timeout=55) == 0
     d.until("window.gBrowserInit?.delayedStartupFinished", timeout=70)
-    assert d.run("""return Services.appinfo.OS === 'WINNT' && Services.appinfo.appBuildID === arguments[0]
-                    && Services.appinfo.restartedByOS === arguments[1]""", version, bool(restart))
-    print("Vesper build", version, "restartedByOS", bool(restart), "extra launchers", burst)
+    assert d.run("return Services.appinfo.OS === 'WINNT' && Services.appinfo.appBuildID === arguments[0]", version)
+    os_started = d.run("return Services.appinfo.restartedByOS")
+    if not collision and not burst:
+        assert os_started is bool(restart)
+    print("Vesper build", version, "restartedByOS", os_started, "extra launchers", burst)
     return d
 
 
@@ -174,9 +189,19 @@ def seed():
     d.run("document.querySelector('#welcome .setup-skip').click()")
     d.until("Services.prefs.getBoolPref('vesper.welcome.complete', false) && !window.fullScreen")
     ready(d, 1)
+    assert d.run("""const [url,done]=arguments;
+        const {PlacesUtils:{bookmarks:b}}=ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+        b.insert({parentGuid:b.toolbarGuid,url,title:"Native QA bookmark"}).then(() => done(true), () => done(false))
+    """, URL, wait=True)
     d.run("""Services.prefs.setIntPref('browser.startup.page', 3);
              document.getElementById('cmd_newNavigator').doCommand()""")
     ready(d, 2)
+    d.run("""for (const w of %s) {
+        w.gBrowser.selectedBrowser.loadURI(Services.io.newURI(arguments[0]+"previous"),
+            {triggeringPrincipal:Services.scriptSecurityManager.createNullPrincipal({})});
+    }""" % WINDOWS, TEST)
+    d.until(WINDOWS + ".every(w=>!w.gBrowser.selectedTab.hasAttribute('busy') && " +
+            "w.gBrowser.currentURI.spec==='" + TEST + "previous')", timeout=60)
     d.run("""for (const [i, w] of %s.entries()) {
         const b = w.gBrowser;
         b.selectedBrowser.loadURI(Services.io.newURI(arguments[0]+i),
@@ -220,10 +245,40 @@ def patch():
     print("PASS  replay of the offline update refused")
 
 
+def repeat_recovery(d):
+    # Recreate an extra real saved Home window on each pass. Vary timing
+    # and order as login startup and Start menu launches compete with OS
+    # restore. No registry login entry or task is created.
+    cases = [("restart", 0), ("launcher", 0), ("login", 0), ("restart", 40),
+             ("launcher", 125), ("login", 180), ("restart", 350), ("launcher", 600),
+             ("login", 850), ("restart", 1600)]
+    for i, case in enumerate(cases, 1):
+        d.run("document.getElementById('cmd_newNavigator').doCommand()")
+        ready(d, 2)
+        d = start(restart=close_for_restart(d), collision=case)
+        two_sites(d, 1)
+        windows(d, 1)
+        print("PASS  timing test", i, "of", len(cases))
+    return d
+
+
 def check_launches():
     d = start()
     two_sites(d, 1)
     windows(d, 1)
+    assert d.run("""const [url,done]=arguments;
+        const {PlacesUtils:{bookmarks:b}}=ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+        b.fetch({url}).then(item=>done(item?.title === "Native QA bookmark"), () => done(false))
+    """, URL, wait=True)
+    for requested in [PIN, URL]:
+        d.run("window.gBrowser.selectedTab = window.gBrowser.tabs.find(t=>t.linkedBrowser.currentURI.spec===arguments[0])",
+              requested)
+        d.until("window.gBrowser.selectedBrowser.canGoBack && !window.gBrowser.selectedTab.hasAttribute('busy')", timeout=40)
+        d.run("window.gBrowser.selectedBrowser.goBack()")
+        d.until("window.gBrowser.currentURI.spec==='" + TEST + "previous' && !window.gBrowser.selectedTab.hasAttribute('busy')")
+        d.run("window.gBrowser.selectedBrowser.goForward()")
+        d.until("window.gBrowser.currentURI.spec==='" + requested + "' && !window.gBrowser.selectedTab.hasAttribute('busy')")
+    print("PASS  real bookmark, both Back histories and forward navigation after upgrade")
     print("PASS  upgrading the two-window fixture brings both tabs back together")
     d.run("window.minimize()")
     d.until("window.windowState===window.STATE_MINIMIZED")
@@ -255,6 +310,7 @@ def check_launches():
     two_sites(d, 1)
     windows(d, 1)
     print("PASS  Windows registered restart plus three shortcut launches produced one visible window")
+    d = repeat_recovery(d)
     d.run("""Services.prefs.setIntPref('browser.startup.page',1);
              Services.prefs.setStringPref('browser.startup.homepage','about:home')""")
     d = start(restart=close_for_restart(d))
