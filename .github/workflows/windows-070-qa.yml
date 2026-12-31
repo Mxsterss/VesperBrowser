@@ -1,0 +1,20 @@
+name: Test the released 0.7.0 Windows upgrade
+"on":
+  push:
+    branches: [qa/windows-070]
+    paths: ["tests/native_windows.py", ".github/workflows/windows-070-qa.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'Mxsterss/VesperBrowser' && contains(github.event.head_commit.message, '[test windows]')
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise the original installer, one-time upgrade, session store and Win32 restart registration
+        run: python -u tests/native_windows.py
