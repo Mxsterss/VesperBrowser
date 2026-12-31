@@ -183,6 +183,16 @@ def two_sites(d, count):
     return actual
 
 
+def history(d, label):
+    states = d.run("""return %s.flatMap(w => w.gBrowser.tabs.map(t => {
+        const b=t.linkedBrowser, sh=b.browsingContext?.sessionHistory;
+        return {pinned:t.pinned, pending:t.hasAttribute("pending"), busy:t.hasAttribute("busy"),
+            index:sh?.index, entries:sh?.count, back:b.canGoBack, previous:b.canGoBackIgnoringUserInteraction};
+    }))""" % WINDOWS)
+    print(label, states)
+    return states
+
+
 def seed():
     d = start(OLD)
     d.until("document.getElementById('welcome')?.open", timeout=35)
@@ -208,11 +218,16 @@ def seed():
             {triggeringPrincipal:Services.scriptSecurityManager.createNullPrincipal({})});
         if (i===1) b.pinTab(b.selectedTab);
     }""" % WINDOWS, TEST)
+    # Wait for the second URI in each window. The previous URI shares the
+    # same prefix, and it may still be current when loadURI returns.
     d.until(WINDOWS + ".every(w=>!w.gBrowser.selectedTab.hasAttribute('busy') && " +
-            "w.gBrowser.currentURI.spec.startsWith('" + TEST + "'))", timeout=60)
+            "w.gBrowser.currentURI.spec==='" + TEST + "'+(w.gBrowser.selectedTab.pinned?'1':'0'))", timeout=60)
+    two_sites(d, 2)
+    assert all(t["index"] >= 1 for t in history(d, "Before closing 0.6.0"))
     quit_browser(d)
     d = start(OLD)
     two_sites(d, 2)
+    assert all(t["index"] >= 1 for t in history(d, "After restoring with 0.6.0"))
     print("PASS  0.6.0 reproduces two regular windows from one Start shortcut")
     check_exe(upgrade, 11)
     print("PASS  update refused while Vesper was still running")
@@ -273,7 +288,11 @@ def check_launches():
     for requested in [PIN, URL]:
         d.run("window.gBrowser.selectedTab = window.gBrowser.tabs.find(t=>t.linkedBrowser.currentURI.spec===arguments[0])",
               requested)
-        d.until("window.gBrowser.selectedBrowser.canGoBack && !window.gBrowser.selectedTab.hasAttribute('busy')", timeout=40)
+        d.until("!window.gBrowser.selectedTab.hasAttribute('pending') && !window.gBrowser.selectedTab.hasAttribute('busy')",timeout=35)
+        history(d, "After selecting a restored tab in 0.7.0")
+        # A programmatic test navigation did not click the previous page.
+        # Inspect the actual history index, not the toolbar's gesture policy.
+        d.until("window.gBrowser.selectedBrowser.canGoBackIgnoringUserInteraction", timeout=20)
         d.run("window.gBrowser.selectedBrowser.goBack()")
         d.until("window.gBrowser.currentURI.spec==='" + TEST + "previous' && !window.gBrowser.selectedTab.hasAttribute('busy')")
         d.run("window.gBrowser.selectedBrowser.goForward()")
