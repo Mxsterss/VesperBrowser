@@ -29,6 +29,12 @@ Use the test setup at the end of this document. The new checks in `tests/desktop
 The 0.6.0 feed is preserved. Its old publisher pin cannot authenticate a different key. The offline upgrade and fresh installs include the 0.7.0 publisher pin. New checks use a separate signed manifest under `updates/v2`. Changes to the browser or host machine can affect timings. Results for earlier versions below are historical.
 
 
+### Additional restart checks
+
+The published build was also tested from a new Wine 11.0 installation. Its full restore sequence passed, including repeated launches, preserved layouts, simulated OS restart and Home-only startup. Three cold replays of the same Home-only test profile opened one Home tab with a working search input.
+
+Some independent runs under Wine 12.0-rc3 timed out before the test driver connected, once with an empty content area. The cause was not isolated. A separate input failure after minimizing was traced to the test desktop drawing its own caption over the tab strip. The launcher test now verifies focus inside the address field before sending Ctrl+N. These tests do not establish native Windows performance or rule out a startup stall on a different PC.
+
 # Vesper 0.6.0 Windows preview checks
 
 The release targets Windows x64, en-US, Gecko 162.0.2, engine build 20261218144139, Vesper build 20261226233803. The tests ran the Windows executables under Wine 12 on an isolated Linux desktop. They used generated test data, loopback sites and public sites. No personal browser profile was used.

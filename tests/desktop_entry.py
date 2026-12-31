@@ -57,13 +57,14 @@ def run(d, launcher):
     assert len(links) == 1 and links[0]["tabs"] == count+1, links
     d.run("window.gBrowser.removeTab(window.gBrowser.selectedTab,{animate:false})")
     d.until(f"window.gBrowser.tabs.length==={count}")
-    # Give the synthetic X desktop a real pointer focus after removing the
-    # external tab. Wine may still have a child surface selected for input.
-    xy = d.run("""const r=window.gBrowser.selectedTab.getBoundingClientRect();
+    # After restoring a minimized window, some X window managers put their
+    # own caption over the tab strip. Focus the unobscured address input and
+    # verify it actually received the click before sending the shortcut.
+    xy = d.run("""const r=window.gURLBar.inputField.getBoundingClientRect();
         return [Math.round(window.mozInnerScreenX+r.x+r.width/2),
                 Math.round(window.mozInnerScreenY+r.y+r.height/2)]""")
     subprocess.run(["xdotool", "mousemove", *map(str,xy), "click", "1"],check=True)
-    d.until("document.hasFocus()")
+    d.until("document.hasFocus() && document.activeElement===window.gURLBar.inputField")
     subprocess.run(["xdotool","key","--clearmodifiers","--delay","100","ctrl+n"],check=True)
     ready = WINDOWS+".filter(w=>w.gBrowserInit?.delayedStartupFinished).length"
     d.until(ready+"===2", timeout=60)

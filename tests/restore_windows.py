@@ -112,6 +112,7 @@ def run(launcher):
     d=restart(d,launcher,os_restart=True)
     home=ready(d,1)
     assert home[0]["tabs"]==[["about:home",False]],home
+    d.until("!!document.querySelector('input#search')",timeout=75,content=True)
     print("PASS  Home-only startup after OS restart")
     d.close()
 

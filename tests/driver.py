@@ -61,7 +61,13 @@ class Driver:
         return self
 
     def __exit__(self, *exc):
-        self.close()
+        try:
+            self.close()
+        except (OSError, RuntimeError):
+            # Keep the original assertion or timeout if the test lost its
+            # browser while running. Cleanup must not hide that failure.
+            if exc[0] is None:
+                raise
 
 
 if __name__ == '__main__':
