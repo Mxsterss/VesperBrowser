@@ -1,0 +1,546 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		BEEA00000000000000000064 /* Browser.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Browser.swift";
+			path = "Vesper/Browser/Browser.swift";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000044C /* Browser.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000064 /* Browser.swift */;
+		};
+		BEEA00000000000000000065 /* BrowserTab.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "BrowserTab.swift";
+			path = "Vesper/Browser/BrowserTab.swift";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000044D /* BrowserTab.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000065 /* BrowserTab.swift */;
+		};
+		BEEA00000000000000000066 /* Transfers.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Transfers.swift";
+			path = "Vesper/Browser/Transfers.swift";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000044E /* Transfers.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000066 /* Transfers.swift */;
+		};
+		BEEA00000000000000000067 /* Address.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Address.swift";
+			path = "Vesper/Core/Address.swift";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000044F /* Address.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000067 /* Address.swift */;
+		};
+		BEEA00000000000000000068 /* CrashAtlasLocalRecorder.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CrashAtlasLocalRecorder.swift";
+			path = "Vesper/Core/CrashAtlasLocalRecorder.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000450 /* CrashAtlasLocalRecorder.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000068 /* CrashAtlasLocalRecorder.swift */;
+		};
+		BEEA00000000000000000069 /* Library.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Library.swift";
+			path = "Vesper/Core/Library.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000451 /* Library.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000069 /* Library.swift */;
+		};
+		BEEA0000000000000000006A /* VesperApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "VesperApp.swift";
+			path = "Vesper/VesperApp.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000452 /* VesperApp.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006A /* VesperApp.swift */;
+		};
+		BEEA0000000000000000006B /* BrowserView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "BrowserView.swift";
+			path = "Vesper/Views/BrowserView.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000453 /* BrowserView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006B /* BrowserView.swift */;
+		};
+		BEEA0000000000000000006C /* Design.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Design.swift";
+			path = "Vesper/Views/Design.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000454 /* Design.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006C /* Design.swift */;
+		};
+		BEEA0000000000000000006D /* Home.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Home.swift";
+			path = "Vesper/Views/Home.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000455 /* Home.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006D /* Home.swift */;
+		};
+		BEEA0000000000000000006E /* Panels.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Panels.swift";
+			path = "Vesper/Views/Panels.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000456 /* Panels.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006E /* Panels.swift */;
+		};
+		BEEA0000000000000000006F /* Settings.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Settings.swift";
+			path = "Vesper/Views/Settings.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000457 /* Settings.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA0000000000000000006F /* Settings.swift */;
+		};
+		BEEA00000000000000000070 /* TabTray.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "TabTray.swift";
+			path = "Vesper/Views/TabTray.swift";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000458 /* TabTray.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000070 /* TabTray.swift */;
+		};
+		BEEA00000000000000000190 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			name = "Assets.xcassets";
+			path = "Vesper/Resources/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000578 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000190 /* Assets.xcassets */;
+		};
+		BEEA00000000000000000191 /* lake.jpg */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.jpeg;
+			name = "lake.jpg";
+			path = "../assets/lake.jpg";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000579 /* lake.jpg in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000191 /* lake.jpg */;
+		};
+		BEEA00000000000000000192 /* welcome.jpg */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.jpeg;
+			name = "welcome.jpg";
+			path = "../assets/welcome.jpg";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000057A /* welcome.jpg in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000192 /* welcome.jpg */;
+		};
+		BEEA00000000000000000193 /* LICENSE */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			name = "LICENSE";
+			path = "../LICENSE";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000057B /* LICENSE in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA00000000000000000193 /* LICENSE */;
+		};
+		BEEA000000000000000002BC /* VesperUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "VesperUITests.swift";
+			path = "UITests/VesperUITests.swift";
+			sourceTree = "<group>";
+		};
+		BEEA000000000000000006A4 /* VesperUITests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEEA000000000000000002BC /* VesperUITests.swift */;
+		};
+		BEEA000000000000000003DE /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			name = "Info.plist";
+			path = "Info.plist";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000004 /* Vesper.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Vesper.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BEEA00000000000000000005 /* VesperUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = VesperUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BEEA00000000000000000006 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				BEEA00000000000000000007,
+				BEEA00000000000000000008,
+				BEEA00000000000000000009,
+				BEEA0000000000000000000A,
+			);
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000007 /* Vesper */ = {
+			isa = PBXGroup;
+			children = (
+				BEEA00000000000000000064,
+				BEEA00000000000000000065,
+				BEEA00000000000000000066,
+				BEEA00000000000000000067,
+				BEEA00000000000000000068,
+				BEEA00000000000000000069,
+				BEEA0000000000000000006A,
+				BEEA0000000000000000006B,
+				BEEA0000000000000000006C,
+				BEEA0000000000000000006D,
+				BEEA0000000000000000006E,
+				BEEA0000000000000000006F,
+				BEEA00000000000000000070,
+				BEEA000000000000000003DE,
+			);
+			name = "Vesper";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000008 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BEEA00000000000000000190,
+				BEEA00000000000000000191,
+				BEEA00000000000000000192,
+				BEEA00000000000000000193,
+			);
+			name = "Resources";
+			sourceTree = "<group>";
+		};
+		BEEA00000000000000000009 /* UI Tests */ = {
+			isa = PBXGroup;
+			children = (
+				BEEA000000000000000002BC,
+			);
+			name = "UI Tests";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000000A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BEEA00000000000000000004,
+				BEEA00000000000000000005,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		BEEA0000000000000000000B /* Vesper */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BEEA00000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = BEEA00000000000000000002;
+			remoteInfo = Vesper;
+		};
+		BEEA0000000000000000000C /* Vesper */ = {
+			isa = PBXTargetDependency;
+			target = BEEA00000000000000000002 /* Vesper */;
+			targetProxy = BEEA0000000000000000000B;
+		};
+		BEEA00000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BEEA0000000000000000044C,
+				BEEA0000000000000000044D,
+				BEEA0000000000000000044E,
+				BEEA0000000000000000044F,
+				BEEA00000000000000000450,
+				BEEA00000000000000000451,
+				BEEA00000000000000000452,
+				BEEA00000000000000000453,
+				BEEA00000000000000000454,
+				BEEA00000000000000000455,
+				BEEA00000000000000000456,
+				BEEA00000000000000000457,
+				BEEA00000000000000000458,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BEEA00000000000000000578,
+				BEEA00000000000000000579,
+				BEEA0000000000000000057A,
+				BEEA0000000000000000057B,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000002 /* Vesper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEEA0000000000000000001F;
+			buildPhases = (
+				BEEA00000000000000000014,
+				BEEA00000000000000000015,
+				BEEA00000000000000000016,
+			);
+			buildRules = ();
+			dependencies = (
+			);
+			name = Vesper;
+			productName = Vesper;
+			productReference = BEEA00000000000000000004;
+			productType = "com.apple.product-type.application";
+		};
+		BEEA00000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BEEA000000000000000006A4,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000018 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000019 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEA00000000000000000003 /* VesperUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEEA00000000000000000020;
+			buildPhases = (
+				BEEA00000000000000000017,
+				BEEA00000000000000000018,
+				BEEA00000000000000000019,
+			);
+			buildRules = ();
+			dependencies = (
+				BEEA0000000000000000000C,
+			);
+			name = VesperUITests;
+			productName = VesperUITests;
+			productReference = BEEA00000000000000000005;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		BEEA00000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				BuildIndependentTargetsInParallel = 1;
+				TargetAttributes = {
+					BEEA00000000000000000002 = {CreatedOnToolsVersion = 16.4; };
+					BEEA00000000000000000003 = {CreatedOnToolsVersion = 16.4; TestTargetID = BEEA00000000000000000002; };
+				};
+			};
+			buildConfigurationList = BEEA0000000000000000001E;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = BEEA00000000000000000006;
+			productRefGroup = BEEA0000000000000000000A;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BEEA00000000000000000002,
+				BEEA00000000000000000003,
+			);
+		};
+		BEEA0000000000000000003C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_TESTABILITY = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				ONLY_ACTIVE_ARCH = "YES";
+				SDKROOT = "iphoneos";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = "minimal";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BEEA0000000000000000003D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = "minimal";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = "YES";
+			};
+			name = Release;
+		};
+		BEEA0000000000000000001E /* Project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEEA0000000000000000003C,
+				BEEA0000000000000000003D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BEEA0000000000000000003E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = "0.1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.vesper.browser.ios";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "NO";
+			};
+			name = Debug;
+		};
+		BEEA0000000000000000003F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = "0.1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.vesper.browser.ios";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "NO";
+			};
+			name = Release;
+		};
+		BEEA0000000000000000001F /* Vesper */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEEA0000000000000000003E,
+				BEEA0000000000000000003F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BEEA00000000000000000040 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.vesper.browser.ios.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				TEST_TARGET_NAME = "Vesper";
+			};
+			name = Debug;
+		};
+		BEEA00000000000000000041 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.vesper.browser.ios.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				TEST_TARGET_NAME = "Vesper";
+			};
+			name = Release;
+		};
+		BEEA00000000000000000020 /* VesperUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEEA00000000000000000040,
+				BEEA00000000000000000041,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = BEEA00000000000000000001 /* Project object */;
+}
