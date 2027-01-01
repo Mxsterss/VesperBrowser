@@ -1,21 +1,27 @@
-# Vesper for Windows
+# Vesper
 
-Vesper is an independent **Windows x64 browser** built around a quiet tab strip, an expanding address bar and a glass Home page. It uses Gecko 162.0.2, local browser imports, signed Firefox WebExtensions and DuckDuckGo by default. The interface is a fork of Firefox’s browser and toolkit resources. The engine libraries come from Mozilla’s Windows distribution.
+Vesper is an independent browser with a quiet tab strip, an expanding address bar and a glass Home page. Search defaults to DuckDuckGo.
 
-## Download 0.7.0
+The **Windows x64** browser uses Gecko 162.0.2, local browser imports and signed Firefox WebExtensions. The interface is a fork of Firefox’s browser and toolkit resources. The engine libraries come from Mozilla’s Windows distribution. The [iPhone and iPad preview](https://github.com/Mxsterss/VesperBrowser/tree/ios/vesper/ios) is a separate SwiftUI and WebKit app.
+
+## Windows 0.7.0
 
 [Windows downloads and SHA-256 checksums](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.7.0) · [Release checklist and steps for your PC](TODO.md)
 
 | Your current setup | What to run |
 | --- | --- |
-| Vesper **0.6.0** installed | Close all windows. Run **Vesper-0.7.0-Update-x64.exe** once under the Windows account that installed Vesper. The offline upgrade checks your existing app, replaces changed program files and installs the new publisher key. |
+| Vesper **0.6.0** installed | [Download the one-time upgrade ZIP](https://raw.githubusercontent.com/Mxsterss/VesperBrowser/724dc753c5a4dbb59a918bc2b42e03f8a94e063b/0.7.0/Vesper-0.7.0-Update-x64.zip). Close Vesper, extract the ZIP and run **Vesper-0.7.0-Update-x64.exe** once under the same Windows account. The upgrade verifies the installation, replaces eight program files and installs the new public key for future updates. |
 | Vesper **0.5.1** installed | Apply the [0.6.0 offline patch](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.6.0) first, then the 0.7.0 patch. |
-| First installation | Extract **WebSetup-x64.zip** and open the executable. Setup downloads and verifies about 93 MiB of upstream engine media. The full **Setup-x64.exe** works offline. |
+| First installation | Extract the [web installer](https://raw.githubusercontent.com/Mxsterss/VesperBrowser/724dc753c5a4dbb59a918bc2b42e03f8a94e063b/0.7.0/Vesper-0.7.0-WebSetup-x64.zip) and open the executable. Setup downloads and verifies about 93 MiB of engine files. The [full installer](https://raw.githubusercontent.com/Mxsterss/VesperBrowser/724dc753c5a4dbb59a918bc2b42e03f8a94e063b/0.7.0/Vesper-0.7.0-Setup-x64.exe) works offline. |
 | Vesper 0.7.0 or later | Open **Settings → Updates → Check for updates**. Review the notes and size before downloading. Choose **Restart and update** when ready. |
 
 Open **Vesper Browser** from Start. Keep your existing Windows profile. No uninstall or data reimport is needed when updating a supported Vesper installation. Back up important data with the browser closed before using a preview build.
 
 **Preview status.** Windows may show an unknown publisher because these executables lack Authenticode signatures. Keep Windows security protections enabled. The updater verifies a separate release signature and file hashes. Vesper checks for versions only when you ask. Check regularly for security fixes. Add-ons and security services update independently.
+
+![Vesper 0.7.0 with horizontal tabs and the Lake Braies theme on Home](docs/screens/windows-home.png)
+
+*Home with the Lake Braies photo theme. For live blur, select Glass in Settings → Appearance on a supported Windows desktop.*
 
 ## Changes in 0.7.0
 
@@ -25,6 +31,13 @@ Open **Vesper Browser** from Start. Keep your existing Windows profile. No unins
 - The loading line runs inside the address field. Tab opening, selection, Home search and shortcut rearrangement have new transitions. **Appearance** has interactive theme previews and a **Reduce motion** setting.
 - The full-screen introduction now waits for the first window on slower devices. Escape or Skip setup returns to normal browsing.
 - The manual updater now uses a new signing key. **0.6.0 requires the one-time offline upgrade.** The old update feed remains frozen at 0.6.0. Future signed updates show changes in Settings and on Home once. The manual offline upgrade skips the Home dialog.
+
+<details>
+<summary>See the manual update screen</summary>
+
+![Settings after a manual update check in Vesper 0.7.0](docs/screens/windows-updates.png)
+
+</details>
 
 ## First use
 

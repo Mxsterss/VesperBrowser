@@ -1,6 +1,6 @@
-# Vesper for Windows
+# Vesper release checklist
 
-## 0.7.0
+## Windows 0.7.0
 
 [Windows x64 packages and checksums](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.7.0) · [Test results](docs/Verification.md) · [Update guide](docs/Updates.md)
 
@@ -13,6 +13,8 @@
 - [x] Keep the original signed feed intact and move new builds to a separate manual update channel.
 - [x] Verify the offline upgrade from the original 0.6.0 installer, including rollback, replay protection and data preservation.
 - [x] Publish the tagged release and test manual update checks against the public commit.
+- [x] [Verify on Windows Server 2025](https://github.com/Mxsterss/VesperBrowser/actions/runs/53058300123) using the published 0.6.0 installer, the 0.7.0 upgrade and the registration Windows stored for the browser.
+- [x] [Run ten competing launch sequences](https://github.com/Mxsterss/VesperBrowser/actions/runs/53059316768) and restore 24 pages from three windows. Check that the selected site alone loads, with bookmarks, navigation histories and pins preserved.
 
 ### Updating your PC
 
@@ -22,7 +24,7 @@
 4. Save your regular tabs and restart Windows. Verify that only one ordinary Vesper window comes back. Check pins, bookmarks and extensions.
 5. For future releases, choose **Settings → Updates → Check for updates**.
 
-A real Windows reboot and the hardware-specific DWM glass effect need confirmation on Windows. The automated test systems exercise the Windows executables under Wine.
+A real PC reboot and hardware-specific DWM glass still need confirmation on a Windows desktop. Tests exercised the Windows executables on a Windows Server 2025 virtual machine and under Wine.
 
 ## 0.6.0 archive
 

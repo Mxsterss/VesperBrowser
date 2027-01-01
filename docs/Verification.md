@@ -1,6 +1,22 @@
 # Vesper 0.7.0 Windows preview checks
 
-Windows x64, en-US, Vesper build 20261231225703, Gecko 162.0.2. The Windows binaries were exercised under Wine with separate disposable Windows installations, test profiles and local web fixtures. An OS restart test uses the same registered command as Windows, including `-app` and `-os-restarted`. The app reported `restartedByOS=true`. No physical Windows computer was rebooted. Verify native DWM, battery saver, Windows Hello, taskbar grouping and restart behavior on target hardware.
+Windows x64, en-US, Vesper build 20261231225703, Gecko 162.0.2. Tests ran on a fresh Windows Server 2025 virtual machine and separate Wine installations. All profiles, downloads and test sites were disposable. The restart tests replay the registered command. No physical Windows computer was rebooted. Native DWM, battery saver, Windows Hello, taskbar grouping and restart behavior still need confirmation on target hardware.
+
+## Native Windows upgrade and restart
+
+The [Windows test](https://github.com/Mxsterss/VesperBrowser/actions/runs/53058300123) fetched the public 0.6.0 installer, 0.7.0 update ZIP and file manifest from the pinned download commit. It verified their SHA-256 digests and used the shipped executables. The [test source](https://github.com/Mxsterss/VesperBrowser/blob/4850bd9b2c898a0e48e242b848d2d35b796294a3/tests/native_windows.py) runs only on a fresh hosted runner.
+
+- A single Start shortcut restored two regular windows in 0.6.0. After the offline upgrade it restored both sites and the pinned tab in one visible window.
+- The updater refused an in-use installation and rejected a second application of the same patch. Exactly eight program files changed. The 144 test files in the profile, cache and Downloads kept their bytes, file IDs, sizes and modification times. The final installation matched all 75 entries in the release manifest. The test included placeholder sensitive files in an unregistered profile.
+- The test read the command from Windows using GetApplicationRestartSettings, checked its application path and restart flags, then passed the exact command to Vesper. The browser reported an OS restart. Win32 enumeration and the browser both counted one regular window even with three additional launches. Home-only mode returned a working search field. Creating an explicit private window or opting into separate windows still worked.
+
+### Competing launches and larger sessions
+
+The [extended Windows run](https://github.com/Mxsterss/VesperBrowser/actions/runs/53059316768) repeated the published upgrade with a real bookmark and two tabs containing active navigation histories. WebDriver clicked each fixture before navigating away, so Gecko included both entries in normal Back navigation. Both Back and Forward returned the expected pages after upgrading. The [extended test source](https://github.com/Mxsterss/VesperBrowser/blob/ae418db0ff7b6e25610c0fdcc56f3dbfc4598fe7/tests/native_windows.py) records the inputs and assertions.
+
+- Ten additional cycles saved a fresh, extra Home window on each pass. The Windows restart, login and launcher commands competed in different orders, with delays from zero to 1,600 milliseconds. All ten produced one visible regular window. Both pages and the pin survived every cycle. The test did not create an actual login item.
+- A larger session held 24 pages and three pins in three windows. Each loopback page rendered 400 sections and allocated 2 MiB of initialized data. With HTTP caching disabled for these documents, the server saw a request for just the selected page after restart. All 24 addresses and all pins were present. Opening the tab finder showed 23 sleeping tabs and made no page requests. Selecting one loaded that document, leaving 22 asleep.
+- In this run Gecko accounted for **874 MiB** with the 24 pages loaded across three windows and **414 MiB** immediately after restoring them to one window. These are two states of the same version on the same VM. The measurement combines changes in active pages and window count. It uses Gecko's allocated heap and explicit non-heap reports. Windows Task Manager uses different accounting.
 
 ## What was reproduced
 
@@ -29,7 +45,7 @@ Use the test setup at the end of this document. The new checks in `tests/desktop
 The 0.6.0 feed is preserved. Its old publisher pin cannot authenticate a different key. The offline upgrade and fresh installs include the 0.7.0 publisher pin. New checks use a separate signed manifest under `updates/v2`. Changes to the browser or host machine can affect timings. Results for earlier versions below are historical.
 
 
-### Additional restart checks
+### Additional Wine restart checks
 
 The published build was also tested from a new Wine 11.0 installation. Its full restore sequence passed, including repeated launches, preserved layouts, simulated OS restart and Home-only startup. Three cold replays of the same Home-only test profile opened one Home tab with a working search input.
 

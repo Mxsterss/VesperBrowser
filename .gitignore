@@ -7,6 +7,8 @@ __pycache__/
 /release/
 
 # Local publisher keys, profiles and unpublished packages
+Vesper-Publisher*.zip
+Vesper-publisher-private/
 *.pem
 *.key
 *.pfx
