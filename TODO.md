@@ -26,6 +26,16 @@
 
 A real PC reboot and hardware-specific DWM glass still need confirmation on a Windows desktop. Tests exercised the Windows executables on a Windows Server 2025 virtual machine and under Wine.
 
+## iPhone and iPad preview
+
+[Screenshots and project](https://github.com/Mxsterss/VesperBrowser/tree/ios/vesper) · [Device build and tests](https://github.com/Mxsterss/VesperBrowser/actions/runs/53057989746)
+
+- [x] Build Vesper for iOS and iPadOS 17 and later using SwiftUI and WebKit. Include DuckDuckGo, an expanding address bar, Home shortcuts, private tabs, bookmarks, downloads, themes and optional tab restoration.
+- [x] Test navigation, Find, downloads, private history, both launch preferences and the phone and tablet layouts in the simulators. Review the captured screens.
+- [x] Verify the unsigned arm64 IPA for 0.1.0 build 2, its SHA-256 checksum and its matching debug symbols.
+
+The IPA requires Apple signing and provisioning before installation. Physical device testing remains open. Mobile browsing data stays separate from Windows.
+
 ## 0.6.0 archive
 
 The links and checklist below refer to the earlier 0.6.0 release.
