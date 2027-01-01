@@ -6,6 +6,7 @@ rebuilding either program. Read Windows' actual restart registration.
 """
 import ctypes as c
 from ctypes import wintypes as w
+from contextlib import ExitStack
 import hashlib
 import os
 from pathlib import Path
@@ -287,6 +288,12 @@ def large_session(d):
     requested = []
 
     class Reading(Page):
+        def end_headers(self):
+            # A disk-cache hit is a valid restore but cannot demonstrate
+            # which page was requested. Keep this fixture uncached.
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
         def do_GET(self):
             if self.path[1:].isdigit():
                 requested.append(self.path)
@@ -294,8 +301,10 @@ def large_session(d):
 
     base = f"http://127.0.0.1:{PORT}/"
     paths = {f"/{n}" for n in range(24)}
-    with ThreadingHTTPServer(("127.0.0.1", PORT), Reading) as fixture:
+    with ExitStack() as stack:
+        fixture=stack.enter_context(ThreadingHTTPServer(("127.0.0.1", PORT), Reading))
         threading.Thread(target=fixture.serve_forever, daemon=True).start()
+        stack.callback(fixture.shutdown)
         for count in (2, 3):
             d.run("document.getElementById('cmd_newNavigator').doCommand()")
             ready(d, count)
@@ -324,9 +333,10 @@ def large_session(d):
         assert all(t[1] for t in tabs[:3])
         assert restored["selected"] in [base+str(i) for i in [3,11,19]]
         d.until("window.gBrowser.selectedTab.label.startsWith('Bench ')")
+        d.until("window.sample?.length===2097152 && document.querySelectorAll('section').length===400",content=True)
         after=browser_mib(d)
         print("Gecko MiB, 24 loaded across three windows then one restored window",before,after)
-        print("Unique documents requested on restore",len(set(requested)))
+        print("Unique documents requested on restore",sorted(set(requested)))
         assert d.run("return window.VesperSwitcher.open()")
         d.until("document.getElementById('vs-tab-count').textContent==='24 tabs'")
         d.run("""document.querySelector('#vs-tab-filters button[data-filter="sleeping"]').click()""")
@@ -338,9 +348,9 @@ def large_session(d):
         d.run("document.querySelector('#vs-tab-results .vs-tab-item').click()")
         d.until("!document.getElementById('vesper-switcher').open && !window.gBrowser.selectedTab.hasAttribute('busy')" +
                 " && window.gBrowser.currentURI.spec!=='"+restored["selected"]+"'")
+        print("Unique documents requested after choosing a sleeping page",sorted(set(requested)))
         assert len(set(requested))==2
         assert d.run("return window.gBrowser.tabs.filter(t=>t.hasAttribute('pending')).length") == 22
-        fixture.shutdown()
     print("PASS  three windows with 24 pages and three pins restored as one. Tab search woke only the selected site")
     return d
 
