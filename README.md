@@ -1,4 +1,22 @@
-# Vesper for Windows
+# Vesper for iPhone and iPad
+
+This branch contains the [mobile browser](ios/README.md), built with SwiftUI and WebKit for iOS and iPadOS 17 and later. Open [Vesper.xcodeproj](ios/Vesper.xcodeproj) in Xcode. The unsigned device build needs Apple signing and provisioning before installation. Windows profiles, add-ons and signed updates stay separate.
+
+For the [current Windows project](https://github.com/Mxsterss/VesperBrowser/tree/main) and the [one-time Windows upgrade](https://github.com/Mxsterss/VesperBrowser/releases/tag/v0.7.0), use the main branch.
+
+On iPhone, tap the address field to expand it or swipe across it to switch tabs. On iPad, the tab strip appears above the page when there is enough room. Open the tab overview to pin a page, search tabs or switch to Private. Downloaded files are available in Files.
+
+See the [iOS guide](ios/README.md) for private browsing, session restore, the seven appearance themes, local diagnostics and build verification.
+
+<p>
+  <img src="docs/screens/ios-welcome.png" alt="Vesper’s welcome screen on iPhone, with a painting of Lander’s Peak" width="270" />
+  <img src="docs/screens/ios-home.png" alt="Vesper Home on iPhone, with search, shortcuts and a floating toolbar over Lake Braies" width="270" />
+</p>
+
+These are screenshots from the iPhone simulator. [Version 0.1.0, build 2](https://github.com/Mxsterss/VesperBrowser/actions/runs/53057989746) passed the iPhone and iPad simulator tests. The build produced a separate unsigned arm64 device package. Testing on a physical device is still pending.
+
+<details>
+<summary>Windows project at the branch point</summary>
 
 Vesper is an independent **Windows x64 browser** built around a quiet tab strip, an expanding address bar and a glass Home page. It uses Gecko 162.0.2, local browser imports, signed Firefox WebExtensions and DuckDuckGo by default. The interface is a fork of Firefox’s browser and toolkit resources. The engine libraries come from Mozilla’s Windows distribution.
 
@@ -46,3 +64,5 @@ Open **Vesper Browser** from Start. Keep your existing Windows profile. No unins
 - [Third-party notices](engine/NOTICE.txt)
 
 The original Vesper code is MIT-licensed. Mozilla-covered files and changes remain under MPL 2.0. The installed Licenses folder contains the changed Mozilla source files and the upstream source references. Vesper is independent of Mozilla.
+
+</details>
