@@ -212,6 +212,17 @@ def seed():
     }""" % WINDOWS, TEST)
     d.until(WINDOWS + ".every(w=>!w.gBrowser.selectedTab.hasAttribute('busy') && " +
             "w.gBrowser.currentURI.spec==='" + TEST + "previous')", timeout=60)
+    # Gecko's toolbar skips entries without user interaction. Send a real
+    # WebDriver click to each fixture before navigating away from that page.
+    d.command("Marionette:SetContext", {"value":"content"})
+    handles = d.command("WebDriver:GetWindowHandles")
+    assert len(handles) == 2
+    for handle in handles:
+        d.command("WebDriver:SwitchToWindow", {"handle":handle, "focus":True})
+        element = d.command("WebDriver:FindElement", {"using":"css selector", "value":"input#target"})
+        ref = element.get("value", element)
+        d.command("WebDriver:ElementClick", {"id":ref["element-6066-11e4-a52e-4f735466cecf"]})
+        d.until("navigator.userActivation.hasBeenActive", content=True)
     d.run("""for (const [i, w] of %s.entries()) {
         const b = w.gBrowser;
         b.selectedBrowser.loadURI(Services.io.newURI(arguments[0]+i),
@@ -260,6 +271,80 @@ def patch():
     print("PASS  replay of the offline update refused")
 
 
+def browser_mib(d):
+    # Same Gecko accounting as tests/memory.py. Include every process.
+    return d.run("""const done=arguments[0];
+        const m=Cc["@mozilla.org/memory-reporter-manager;1"].getService(Ci.nsIMemoryReporterManager);
+        let bytes=0;
+        m.getReports((p,path,kind,unit,amount)=>{
+            if (!unit && (path==='heap-allocated' || (kind===0 && path.startsWith('explicit/'))))
+                bytes+=amount;
+        },null,()=>done(Math.round(bytes/2**20)),null,true)""",wait=True)
+
+
+def large_session(d):
+    from memory import Page, PORT
+    requested = []
+
+    class Reading(Page):
+        def do_GET(self):
+            if self.path[1:].isdigit():
+                requested.append(self.path)
+            super().do_GET()
+
+    base = f"http://127.0.0.1:{PORT}/"
+    paths = {f"/{n}" for n in range(24)}
+    with ThreadingHTTPServer(("127.0.0.1", PORT), Reading) as fixture:
+        threading.Thread(target=fixture.serve_forever, daemon=True).start()
+        for count in (2, 3):
+            d.run("document.getElementById('cmd_newNavigator').doCommand()")
+            ready(d, count)
+        d.run("""for(const [i,w] of %s.entries()){
+            const b=w.gBrowser;
+            b.selectedBrowser.loadURI(Services.io.newURI(arguments[0]+(8*i)),
+                {triggeringPrincipal:Services.scriptSecurityManager.createNullPrincipal({})});
+            b.pinTab(b.selectedTab);
+            for(let j=1;j<8;j++){
+                b.addWebTab(arguments[0]+(8*i+j),{inBackground:true,skipAnimation:true});
+            }
+            b.selectedTab=b.tabs[3];
+        }""" % WINDOWS, base)
+        d.until(WINDOWS + ".every(w=>w.gBrowser.tabs.length===8 && Array.from(w.gBrowser.tabs).every(" +
+                "t=>t.label.startsWith('Bench ') && !t.hasAttribute('busy')))", timeout=90)
+        ready(d, 3)
+        assert set(requested)==paths
+        before=browser_mib(d)
+        cmd=close_for_restart(d)
+        requested.clear()
+        d=start(restart=cmd)
+        restored=ready(d,1)[0]
+        windows(d,1)
+        tabs=restored["tabs"]
+        assert len(tabs)==24 and set((base + str(i), i % 8 == 0) for i in range(24)) == set(map(tuple,tabs))
+        assert all(t[1] for t in tabs[:3])
+        assert restored["selected"] in [base+str(i) for i in [3,11,19]]
+        d.until("window.gBrowser.selectedTab.label.startsWith('Bench ')")
+        after=browser_mib(d)
+        print("Gecko MiB, 24 loaded across three windows then one restored window",before,after)
+        print("Unique documents requested on restore",len(set(requested)))
+        assert d.run("return window.VesperSwitcher.open()")
+        d.until("document.getElementById('vs-tab-count').textContent==='24 tabs'")
+        d.run("""document.querySelector('#vs-tab-filters button[data-filter="sleeping"]').click()""")
+        time.sleep(.6)
+        count=d.run("return document.getElementById('vs-tab-count').textContent")
+        print("Sleeping filter reported",count)
+        assert count=="23 tabs"
+        assert set(requested)=={"/"+restored["selected"].split("/")[-1]}
+        d.run("document.querySelector('#vs-tab-results .vs-tab-item').click()")
+        d.until("!document.getElementById('vesper-switcher').open && !window.gBrowser.selectedTab.hasAttribute('busy')" +
+                " && window.gBrowser.currentURI.spec!=='"+restored["selected"]+"'")
+        assert len(set(requested))==2
+        assert d.run("return window.gBrowser.tabs.filter(t=>t.hasAttribute('pending')).length") == 22
+        fixture.shutdown()
+    print("PASS  three windows with 24 pages and three pins restored as one. Tab search woke only the selected site")
+    return d
+
+
 def repeat_recovery(d):
     # Recreate an extra real saved Home window on each pass. Vary timing
     # and order as login startup and Start menu launches compete with OS
@@ -290,9 +375,7 @@ def check_launches():
               requested)
         d.until("!window.gBrowser.selectedTab.hasAttribute('pending') && !window.gBrowser.selectedTab.hasAttribute('busy')",timeout=35)
         history(d, "After selecting a restored tab in 0.7.0")
-        # A programmatic test navigation did not click the previous page.
-        # Inspect the actual history index, not the toolbar's gesture policy.
-        d.until("window.gBrowser.selectedBrowser.canGoBackIgnoringUserInteraction", timeout=20)
+        d.until("window.gBrowser.selectedBrowser.canGoBack", timeout=20)
         d.run("window.gBrowser.selectedBrowser.goBack()")
         d.until("window.gBrowser.currentURI.spec==='" + TEST + "previous' && !window.gBrowser.selectedTab.hasAttribute('busy')")
         d.run("window.gBrowser.selectedBrowser.goForward()")
@@ -346,6 +429,7 @@ def check_launches():
     assert len(result[0]["tabs"]) == 1 and result[0]["selected"] in ("about:newtab","about:home")
     windows(d, 1)
     print("PASS  two saved empty windows and four simultaneous launches restored just one Home")
+    d = large_session(d)
     subprocess.run([launcher, "--private"], check=True, timeout=60)
     d.until(WINDOWS + ".filter(w=>w.gBrowserInit?.delayedStartupFinished).length===2", timeout=60)
     assert d.run("return " + WINDOWS + ".filter(w=>w.PrivateBrowsingUtils.isWindowPrivate(w)).length===1")
